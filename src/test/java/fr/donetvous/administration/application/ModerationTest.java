@@ -3,6 +3,8 @@ package fr.donetvous.administration.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -45,7 +47,7 @@ class ModerationTest extends TestIntegration {
                 .isInstanceOf(Erreurs.Invalide.class);
         moderation.masquerAnnonce(admin.acteur(), annonce.getId(), "Objet interdit");
 
-        CriteresRecherche criteres = CriteresRecherche.de(null, null, null, null, java.util.List.of(motCle));
+        CriteresRecherche criteres = CriteresRecherche.de(null, null, null, null, null, List.of(motCle));
         assertThat(annonces.rechercher(criteres, Pageable.unpaged()).getTotalElements()).isZero();
         assertThat(moderation.journal(Pageable.ofSize(100)).getContent())
                 .anySatisfy(action -> {
@@ -71,7 +73,7 @@ class ModerationTest extends TestIntegration {
         Personne alice = jeu.membre();
         String motCle = Jeu.motCleUnique();
         jeu.annonce(alice, "63", motCle);
-        CriteresRecherche criteres = CriteresRecherche.de(null, null, null, null, java.util.List.of(motCle));
+        CriteresRecherche criteres = CriteresRecherche.de(null, null, null, null, null, List.of(motCle));
 
         moderation.suspendre(admin.acteur(), alice.id(), "Abus répétés");
         assertThat(annonces.rechercher(criteres, Pageable.unpaged()).getTotalElements()).isZero();

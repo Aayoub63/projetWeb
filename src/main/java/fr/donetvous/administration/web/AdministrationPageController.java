@@ -103,7 +103,6 @@ public class AdministrationPageController {
         return "redirect:/admin/annonces";
     }
 
-    /** Page du journal de modération. */
     @GetMapping("/journal")
     public String journal(@PageableDefault(size = 50) Pageable pageable, Model model) {
         model.addAttribute("page", moderation.journal(pageable).map(AdministrationVues::vue));

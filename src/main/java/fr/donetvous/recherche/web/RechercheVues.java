@@ -4,15 +4,18 @@ import java.time.Instant;
 import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.Link;
 import org.springframework.hateoas.server.core.Relation;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.CriteresRecherche;
 import fr.donetvous.annonce.domaine.Disponibilite;
 import fr.donetvous.annonce.domaine.Etat;
@@ -29,7 +32,7 @@ public final class RechercheVues {
 
     @Relation(itemRelation = "recherche", collectionRelation = "recherches")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    public record RechercheVue(Long id, String nom, String texte, String departement, Etat etat, ModeRemise modeRemise,
+    public record RechercheVue(Long id, String nom, String texte, String departement, Categorie categorie, Etat etat, ModeRemise modeRemise,
                                List<String> motsCles, boolean notificationsActives, Instant dateCreation, String urlResultats) {
     }
 
@@ -39,12 +42,12 @@ public final class RechercheVues {
     }
 
     public record RechercheRequete(@NotBlank @Size(max = 80) String nom, @Size(max = 100) String texte,
-                                   @Size(max = 3) String departement, Etat etat, ModeRemise modeRemise,
-                                   @Size(max = 10) List<@jakarta.validation.constraints.NotNull @Size(max = 30) String> motsCles, Boolean notificationsActives) {
+                                   @Size(max = 3) String departement, Categorie categorie, Etat etat, ModeRemise modeRemise,
+                                   @Size(max = 10) List<@NotNull @Size(max = 30) String> motsCles, Boolean notificationsActives) {
 
         /** Critères de la requête, prêts à être transmis au service. */
         public CriteresRecherche criteres() {
-            return CriteresRecherche.de(texte, departement, etat, modeRemise, motsCles);
+            return CriteresRecherche.de(texte, departement, categorie, etat, modeRemise, motsCles);
         }
 
         /** Notifications actives sauf si le client demande explicitement false. */
@@ -63,7 +66,7 @@ public final class RechercheVues {
     public static RechercheVue vue(RechercheSauvegardee recherche) {
         CriteresRecherche criteres = recherche.criteres();
         return new RechercheVue(recherche.getId(), recherche.getNom(), criteres.texte(), criteres.departementCode(),
-                criteres.etat(), criteres.modeRemise(), criteres.motsCles().stream().sorted().toList(),
+                criteres.categorie(), criteres.etat(), criteres.modeRemise(), criteres.motsCles().stream().sorted().toList(),
                 recherche.isNotificationsActives(), recherche.getDateCreation(), urlResultats(criteres));
     }
 
@@ -72,7 +75,7 @@ public final class RechercheVues {
         RechercheVue vue = vue(recherche);
         return EntityModel.of(vue)
                 .add(Liens.vers("self", "/moi/recherches/{id}", recherche.getId()))
-                .add(org.springframework.hateoas.Link.of(vue.urlResultats(), "resultats"))
+                .add(Link.of(vue.urlResultats(), "resultats"))
                 .add(Liens.vers("notifications", "/moi/notifications"));
     }
 
@@ -101,6 +104,9 @@ public final class RechercheVues {
         }
         if (criteres.departementCode() != null) {
             uri.queryParam("departement", criteres.departementCode());
+        }
+        if (criteres.categorie() != null) {
+            uri.queryParam("categorie", criteres.categorie());
         }
         if (criteres.etat() != null) {
             uri.queryParam("etat", criteres.etat());

@@ -30,7 +30,6 @@ public class FavoriPageController {
         this.annonces = annonces;
     }
 
-    /** Page des favoris. */
     @GetMapping(value = "/moi/favoris", produces = MediaType.TEXT_HTML_VALUE)
     public String lister(@PageableDefault Pageable pageable, Acteur acteur, Model model) {
         model.addAttribute("page", service.lister(acteur, pageable).map(f -> annonces.vueCitee(f.getAnnonce(), acteur)));

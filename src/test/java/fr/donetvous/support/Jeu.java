@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.TestComponent;
 
 import fr.donetvous.annonce.application.AnnonceService;
 import fr.donetvous.annonce.domaine.Annonce;
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.ContenuAnnonce;
 import fr.donetvous.annonce.domaine.Etat;
 import fr.donetvous.annonce.domaine.ModeRemise;
@@ -37,7 +38,7 @@ public class Jeu {
 
     public Personne membre() {
         String email = "membre-" + UUID.randomUUID() + "@test.fr";
-        return personne(comptes.inscrire(new CompteService.Inscription(email, "Membre", MOT_DE_PASSE)));
+        return personne(comptes.inscrire(new CompteService.Inscription(email, "Membre", MOT_DE_PASSE, null)));
     }
 
     public Personne admin() {
@@ -51,7 +52,7 @@ public class Jeu {
     }
 
     public static ContenuAnnonce contenu(String titre, String departement, String... motsCles) {
-        return new ContenuAnnonce(titre, "Une description.", Etat.BON, departement, "Ville", ModeRemise.MAIN_PROPRE,
+        return new ContenuAnnonce(titre, "Une description.", Categorie.AUTRE, Etat.BON, departement, "Ville", ModeRemise.MAIN_PROPRE,
                 Set.of(motsCles));
     }
 

@@ -38,13 +38,14 @@ Un **monolithe modulaire** : un paquet Java par fonctionnalité, chacun découp�
 |---|---|---|
 | commun | sécurité, erreurs (problem+json), ETag, cache, configuration web | — |
 | compte | inscription, connexion, profils, suspension | commun |
-| annonce | annonces, recherche, événement AnnoncePubliee | compte |
+| annonce | annonces, catégories, recherche, événement AnnoncePubliee | compte |
 | lot | lots, dissolution, statut recopié sur les annonces | annonce, compte |
 | favori | favoris | annonce, compte |
 | recherche | recherches sauvegardées, notifications | annonce, compte |
 | messagerie | conversations et messages | annonce, lot, compte |
-| reservation | réservation d'une annonce ou d'un lot | annonce, lot, messagerie |
+| reservation | réservation d'une annonce ou d'un lot, page « Mes réservations » | annonce, lot, messagerie |
 | administration | modération et journal | annonce, compte |
+| accueil | page d'accueil HTML (présentation, catégories, derniers dons, activité du membre) | annonce, favori, recherche, messagerie |
 
 Il n'y a **aucun cycle** entre modules : par exemple, le module `annonce` ne connaît ni les lots ni les notifications. Il publie un événement que le module `recherche` écoute (Observer), et une annonce ne garde du lot que son identifiant. Ces règles sont vérifiées à chaque build par des tests ArchUnit.
 
@@ -65,24 +66,30 @@ Il n'y a **aucun cycle** entre modules : par exemple, le module `annonce` ne con
 - **Reverse proxy** : `server.forward-headers-strategy=native` (valve Tomcat). Seuls les proxys de confiance (`server.tomcat.remoteip.internal-proxies`) peuvent poser `X-Forwarded-*`, sinon un client pourrait falsifier l'hôte des liens HAL.
 - **Cache partagé** : les pages et ressources publiques consultées sans session sont en `public, max-age`, donc un cache de reverse proxy peut les servir sans solliciter l'application (voir § 5).
 - **Fichiers statiques** versionnés par empreinte de contenu, servis avec `max-age=1 an, immutable`.
+- **Limitation des connexions** : les compteurs d'échecs sont en base eux aussi, donc communs à toutes les instances (voir § 5).
+
+### 2.4 Interface
+
+Pages rendues côté serveur, sans framework JavaScript : une seule feuille de style, un petit script d'amélioration progressive (menu repliable, menu du compte, état du bouton de favori, défilement des conversations) et des pages qui fonctionnent sans lui. Les illustrations (accueil, catégories, avatars, états vides) sont des fichiers SVG locaux ; la police Plus Jakarta Sans est servie par l'application (licence SIL OFL, `static/fonts/OFL.txt`), ce qui respecte la CSP `default-src 'self'`. Le bandeau d'un membre affiche son nom et un avatar choisi d'après le genre qu'il a déclaré, neutre s'il n'en a pas déclaré ; ce genre n'apparaît nulle part ailleurs.
 
 ## 3. Modèle de données
 
 | Table | Contenu | Contraintes principales |
 |---|---|---|
-| utilisateur | email, nom affiché, hash du mot de passe (BCrypt), rôle, statut, version | email unique ; rôle MEMBRE ou ADMIN ; statut ACTIF ou SUSPENDU |
+| utilisateur | email, nom affiché, hash du mot de passe (BCrypt), rôle, statut, genre (facultatif), version | email unique ; rôle MEMBRE ou ADMIN ; statut ACTIF ou SUSPENDU ; genre FEMME, HOMME ou absent |
 | departement | référentiel des 101 départements (zone géographique) | clé primaire = code |
-| annonce | titre, description, état, disponibilité, visibilité, département, ville, mode de remise, dates, auteur, lot, bénéficiaire, version | voir ci-dessous |
+| annonce | titre, description, catégorie, état, disponibilité, visibilité, département, ville, mode de remise, dates, auteur, lot, bénéficiaire, version | voir ci-dessous |
 | annonce_mot_cle | mots-clés normalisés (minuscules, sans accents) | clé (annonce, mot-clé), index sur le mot-clé |
 | lot | titre, donneur, statut, bénéficiaire, version | unique (id, donneur) ; cohérence statut/bénéficiaire |
 | lot_composition_dissoute | instantané d'un lot au moment de sa dissolution | clé (lot, annonce) |
 | favori | membre, annonce, date | unique (membre, annonce) |
-| recherche_sauvegardee (+ recherche_mot_cle) | critères, alertes actives | — |
+| recherche_sauvegardee (+ recherche_mot_cle) | critères (catégorie comprise), alertes actives | — |
 | notification | recherche, annonce, lue | unique (recherche, annonce) |
 | conversation | annonce **ou** lot, donneur, demandeur, dates de lecture | voir ci-dessous |
 | message | conversation, auteur, contenu, date | — |
 | action_moderation | admin, action, cible, motif, date | journal en ajout seul |
 | spring_session(_attributes) | sessions HTTP partagées | schéma fourni par Spring Session |
+| tentative_connexion | échecs de connexion par clé (IP, compte, compte + IP) et début de fenêtre | clé primaire = clé ; purgée toutes les heures |
 
 Quatre dimensions sont **séparées** : l'*état* physique de l'objet (NEUF… POUR_PIECES), la *disponibilité* de l'annonce (DISPONIBLE, RESERVEE, DONNEE, RETIREE), sa *visibilité* (décision de modération) et le *statut* du compte. Le retrait d'une annonce est **logique** : aucune donnée référencée n'est supprimée.
 
@@ -100,7 +107,7 @@ Les règles qui portent sur plusieurs lignes sont garanties par le code Java et 
 2. **Revues critiques de la conception** avant tout code. Elles ont corrigé plusieurs erreurs : une exemption CSRF dangereuse avec HTTP Basic, un ETag calculé à partir de `@Version` (incorrect pour une représentation), une dépendance circulaire entre annonces et lots, un GET qui modifiait l'état.
 3. **Vérification plutôt que supposition** : versions vérifiées sur Maven Central ; comportements de Spring vérifiés dans le code source (filtre d'ETag, `checkNotModified`, CSRF différé et masqué, index des sessions JDBC) ; contraintes SQL exécutées sur H2 et sur PostgreSQL avant d'écrire le schéma.
 4. **Développement vertical**, module par module : domaine, service, API, pages, tests. Le module Annonce, complet (HTML, HAL, ETag, If-Match, tests), a servi de modèle aux autres.
-5. **Tests continus** : 120 tests sur H2 et 23 sur PostgreSQL, tous verts.
+5. **Tests continus** : 142 tests sur H2 et 24 sur PostgreSQL, tous verts.
 6. **Relecture indépendante** du code par plusieurs agents (OpenCode et Claude), puis correction des seuls défauts confirmés dans le code, chacun avec un test.
 
 ## 5. Mécanismes HTTP communs à toutes les ressources
@@ -145,7 +152,11 @@ Toutes les réponses portent `Vary: Accept, Cookie`. Une page publique consulté
 
 Les droits sont vérifiés à trois niveaux : règles d'URL, `@PreAuthorize` sur le service d'administration, et contrôle de propriété dans chaque service. Ce dernier passe par des requêtes limitées au propriétaire, qui donnent **404** pour une ressource privée d'autrui et **403** pour une ressource publique sans le droit d'agir.
 
-Mots de passe : BCrypt, 12 caractères au moins. En-tête CSP stricte (aucun script en ligne). Suspendre un compte supprime ses sessions en base, sur toutes les instances.
+Mots de passe : BCrypt, de 12 caractères à 72 octets (au-delà, BCrypt ignorerait la fin du mot de passe). En-tête CSP stricte (aucun script en ligne). Suspendre un compte supprime ses sessions en base, sur toutes les instances.
+
+**Limitation des tentatives de connexion.** Trois compteurs d'échecs, sur une fenêtre fixe de 15 minutes, sont tenus en base (donc communs à toutes les instances) : 5 échecs pour un compte depuis une même adresse IP, 30 pour une adresse IP tous comptes confondus, 50 pour un compte toutes adresses confondues. Au-delà, la tentative est refusée sans vérifier le mot de passe : **429** avec `Retry-After` pour l'API, retour au formulaire avec un message pour le navigateur. Le blocage cesse avec la fenêtre : il n'y a jamais de verrouillage définitif. Le compteur compte + IP laisse le titulaire se connecter depuis chez lui pendant qu'une autre adresse est bloquée ; une connexion réussie efface ce seul compteur, pas celui de l'adresse. L'incrément est une seule instruction SQL, sans perte en cas d'échecs simultanés (vérifié sur H2 et PostgreSQL).
+
+Après la connexion, un visiteur revient à l'annonce ou au lot qu'il consultait (paramètre `retour`, limité à `/annonces/{id}` et `/lots/{id}` pour éviter toute redirection ouverte).
 
 ## 6. Ressources : URL, méthodes et représentations
 
@@ -155,19 +166,21 @@ Légende : **H** = text/html, **J** = application/hal+json (et application/json)
 
 | URL | Méthodes | Représentations | Accès | Réponses |
 |---|---|---|---|---|
-| / | GET | J (liens de l'API) ; H redirige vers /annonces | tous | 200, 303 |
+| / | GET | J (liens de l'API) ; H : page d'accueil (personnalisée pour un membre) | tous | 200 |
 | /csrf | GET | JSON {headerName, token} | tous | 200, no-store |
 | /inscription | GET, POST | H (formulaire), F ; J en POST | visiteur | 201 + Location, 303, 409 (email pris), 422 |
-| /connexion | GET, POST | H ; POST formulaire pour tous | tous | 204 (API), 303 (HTML), 401 |
+| /connexion | GET, POST | H ; POST formulaire pour tous | tous | 204 (API), 303 (HTML), 401, 429 (trop d'échecs) |
 | /deconnexion | POST | — | connecté | 204 (API), 303 (HTML) |
 | /moi | GET | H, J (liens vers tout l'espace du membre) | connecté | 200, no-store |
-| /utilisateurs/{id} | GET | H, J (profil public, jamais l'email) | tous | 200, 404 (compte suspendu ou administrateur) |
+| /moi | PATCH {genre} | F, P (FEMME, HOMME ou null : avatar du bandeau) | connecté | 200, 303 |
+| /moi/reservations | GET | H, J (réservations reçues et accordées) | membre | 200, no-store |
+| /utilisateurs/{id} | GET | H, J (profil public, jamais l'email ni le genre) | tous | 200, 404 (compte suspendu ou administrateur) |
 
 ### 6.2 Annonces
 
 | URL | Méthodes | Représentations | Accès | Réponses |
 |---|---|---|---|---|
-| /annonces?q&departement&etat&modeRemise&motCle&auteur&disponibles&page&size&sort | GET | H (filtres), J (PagedModel : liens first/prev/next/last) | tous | 200, 400 (tri non autorisé) |
+| /annonces?q&departement&categorie&etat&modeRemise&motCle&auteur&disponibles&page&size&sort | GET | H (filtres), J (PagedModel : liens first/prev/next/last) | tous | 200, 400 (tri non autorisé) |
 | /annonces | POST | F, P | membre | 201 + Location + ETag, 303, 401, 422 |
 | /annonces/{id} | GET | H, J (liens selon les droits) | tous si visible | 200, 304, 404, 410 (retirée) |
 | /annonces/{id} | PUT | F, P (remplacement) | auteur | 200 + ETag, 403, 409, 412, 428, 422 |
@@ -232,10 +245,12 @@ L'administrateur masque une annonce (réversible, motif visible de l'auteur) mai
 | Intégration (H2) | Spring Boot Test, MockMvc | négociation (HTML, HAL, 406), ETag égal à l'empreinte du corps, 304, 412, 428, en-têtes de cache, matrice des droits (404, 403, 401), CSRF, notifications (dont l'annulation de la publication si elles échouent), lots (dont deux retraits concurrents rendus reproductibles par REQUIRES_NEW), messagerie, réservation, modération, cohérence entre recherche SQL et recherche en mémoire |
 | Contraintes SQL | JDBC | 22 cas d'invariants, sur H2 et sur PostgreSQL |
 | Fonctionnels | vrai serveur HTTP, client Java | connexion avec CSRF, session stockée en base, déconnexion, suspension qui ferme la session |
-| PostgreSQL | Testcontainers (PostgreSQL 17) | migrations, validation du schéma, contraintes, recherche paginée sans doublon |
+| Pages HTML | MockMvc | page d'accueil sans donnée privée pour un visiteur, avatar selon le genre déclaré, catégories, « Mes réservations » ; les 10 listes paginées au-delà de 10 éléments (première, deuxième et dernière page, filtres conservés), limites de saisie (422 et messages, jamais 500 ni 409) |
+| Connexion | MockMvc, horloge fixe | limitation par compte + IP, par IP, fin du blocage avec la fenêtre, échecs simultanés, retour sûr après connexion |
+| PostgreSQL | Testcontainers (PostgreSQL 17) | migrations, validation du schéma, contraintes, recherche paginée sans doublon, compteurs de connexion sous concurrence |
 | Architecture | ArchUnit | pas de cycle, pas de repository dans le web, journal en ajout seul |
 
-Commandes : `./tester.sh` (120 tests, sans Docker) et `./tester.sh postgres` (23 tests en plus).
+Commandes : `./tester.sh` (142 tests, sans Docker) et `./tester.sh postgres` (24 tests en plus).
 
 ## 8. Limites connues
 
@@ -243,4 +258,5 @@ Commandes : `./tester.sh` (120 tests, sans Docker) et `./tester.sh postgres` (23
 - La correspondance du texte libre ne gère pas les accents (« velo » ne trouve pas « Vélo » dans le titre) ; les mots-clés, eux, sont normalisés.
 - Une requête de modification sans jeton CSRF reçoit 403, même pour un visiteur anonyme : Spring Security contrôle le CSRF avant l'authentification.
 - Une annonce masquée par la modération peut rester servie par un cache partagé jusqu'à 60 secondes (durée de `max-age`) : staleness bornée, acceptée pour une ressource publique.
-- Pas encore réalisés (facultatifs) : signalement d'abus, expiration des réservations, anonymisation d'un compte, envoi d'emails.
+- Les annonces n'ont pas de photo : chaque carte montre l'illustration de sa catégorie, présentée comme telle. L'envoi de photos demanderait un stockage de fichiers et des contrôles dédiés.
+- Pas encore réalisés (facultatifs) : photos des annonces, signalement d'abus, expiration des réservations, anonymisation d'un compte, envoi d'emails.

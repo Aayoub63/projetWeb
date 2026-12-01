@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import org.springframework.hateoas.server.core.Relation;
 
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.Disponibilite;
 import fr.donetvous.annonce.domaine.Etat;
 import fr.donetvous.annonce.domaine.ModeRemise;
@@ -18,7 +19,7 @@ import fr.donetvous.annonce.domaine.Visibilite;
  */
 @Relation(itemRelation = "annonce", collectionRelation = "annonces")
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record AnnonceVue(Long id, String titre, String description, Etat etat, String etatLibelle,
+public record AnnonceVue(Long id, String titre, String description, Categorie categorie, Etat etat, String etatLibelle,
                          Disponibilite disponibilite, Visibilite visibilite, String motifMasquage,
                          String departementCode, String departementNom, String ville, ModeRemise modeRemise,
                          List<String> motsCles, Instant datePublication, Instant dateModification,

@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.donetvous.administration.application.ModerationService;
-import fr.donetvous.administration.application.ModerationService.FicheUtilisateur;
 import fr.donetvous.administration.domaine.ActionModeration;
 import fr.donetvous.administration.web.AdministrationVues.ActionVue;
 import fr.donetvous.administration.web.AdministrationVues.UtilisateurVue;

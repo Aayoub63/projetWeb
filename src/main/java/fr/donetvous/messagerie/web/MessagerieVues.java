@@ -24,7 +24,7 @@ public final class MessagerieVues {
 
     @Relation(itemRelation = "conversation", collectionRelation = "conversations")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    public record ConversationVue(Long id, String sujetType, Long sujetId, String sujetTitre, String sujetStatut,
+    public record ConversationVue(Long id, String sujetType, Long sujetId, String sujetTitre, String sujetIllustration, String sujetStatut,
                                   Long interlocuteurId, String interlocuteurNom, boolean interlocuteurSuspendu,
                                   boolean donneur, boolean ouverte, long nonLus, Instant dateDernierMessage,
                                   List<AnnonceArchivee> compositionDissoute) {
@@ -47,6 +47,7 @@ public final class MessagerieVues {
         return new ConversationVue(conversation.getId(), surLot ? "LOT" : "ANNONCE",
                 surLot ? conversation.getLot().getId() : conversation.getAnnonce().getId(),
                 conversation.titreDuSujet(),
+                surLot ? "lot" : conversation.getAnnonce().getCategorie().getIllustration(),
                 surLot ? conversation.getLot().getStatut().getLibelle() : conversation.getAnnonce().getDisponibilite().getLibelle(),
                 interlocuteur.getId(), interlocuteur.getNomAffiche(), !interlocuteur.estActif(),
                 conversation.estDonneur(acteur.id()), conversation.estOuverte(), nonLus, conversation.getDateDernierMessage(),
@@ -70,7 +71,6 @@ public final class MessagerieVues {
                 message.getContenu(), message.getDateEnvoi(), acteur.est(message.getAuteur().getId()));
     }
 
-    /** Modèle HAL d'un message. */
     public static EntityModel<MessageVue> modele(Long conversationId, Message message, Acteur acteur) {
         return EntityModel.of(vue(message, acteur))
                 .add(Liens.vers("self", "/conversations/{c}/messages/{m}", conversationId, message.getId()))

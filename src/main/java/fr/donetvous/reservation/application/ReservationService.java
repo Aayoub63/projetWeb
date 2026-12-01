@@ -1,6 +1,7 @@
 package fr.donetvous.reservation.application;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,6 +97,17 @@ public class ReservationService {
             throw new Erreurs.Introuvable("Réservation introuvable.");
         }
         return Reservation.de(lot);
+    }
+
+    /** Réservations qui concernent l'acteur : celles dont il bénéficie et celles qu'il a accordées. */
+    @Transactional(readOnly = true)
+    public MesReservations mesReservations(Acteur acteur) {
+        return new MesReservations(consultationAnnonces.reserveesPour(acteur), consultationLots.reservesPour(acteur),
+                consultationAnnonces.reserveesParLAuteur(acteur), consultationLots.reservesParLeDonneur(acteur));
+    }
+
+    public record MesReservations(List<Annonce> annoncesRecues, List<Lot> lotsRecus,
+                                  List<Annonce> annoncesAccordees, List<Lot> lotsAccordes) {
     }
 
     public record Reservation(String sujet, Long sujetId, String titre, Long beneficiaireId, String beneficiaireNom,

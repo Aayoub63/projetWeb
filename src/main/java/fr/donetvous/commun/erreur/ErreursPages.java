@@ -6,10 +6,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
-import fr.donetvous.commun.web.PageHtml;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
+
+import fr.donetvous.commun.web.PageHtml;
 
 /**
  * Erreurs des pages HTML : une page lisible, sans détail technique.

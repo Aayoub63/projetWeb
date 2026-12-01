@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.CriteresRecherche;
 import fr.donetvous.annonce.domaine.Etat;
 import fr.donetvous.annonce.domaine.ModeRemise;
@@ -38,7 +39,6 @@ public class RecherchePageController {
         this.notifications = notifications;
     }
 
-    /** Page des recherches sauvegardées. */
     @GetMapping(value = "/moi/recherches", produces = HTML)
     public String lister(Acteur acteur, Model model) {
         model.addAttribute("recherches", recherches.lister(acteur).stream().map(RechercheVues::vue).toList());
@@ -48,14 +48,15 @@ public class RecherchePageController {
     /** Sauvegarde les critères de la page de résultats en cours. */
     @PostMapping(value = "/moi/recherches", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE, produces = HTML)
     public String sauvegarder(@RequestParam String nom, @RequestParam(required = false) String q,
-                              @RequestParam(required = false) String departement, @RequestParam(required = false) Etat etat,
+                              @RequestParam(required = false) String departement,
+                              @RequestParam(required = false) Categorie categorie, @RequestParam(required = false) Etat etat,
                               @RequestParam(required = false) ModeRemise modeRemise,
                               @RequestParam(required = false) List<String> motCle,
                               @RequestParam(defaultValue = "false") boolean alertes,
                               Acteur acteur, RedirectAttributes flash) {
         try {
             String nomRetenu = nom.isBlank() ? "Ma recherche" : nom;
-            recherches.creer(acteur, nomRetenu, CriteresRecherche.de(q, departement, etat, modeRemise, motCle), alertes);
+            recherches.creer(acteur, nomRetenu, CriteresRecherche.de(q, departement, categorie, etat, modeRemise, motCle), alertes);
             flash.addFlashAttribute("succes", "Recherche sauvegardée.");
         } catch (ErreurApplicative erreur) {
             flash.addFlashAttribute("erreur", erreur.getMessage());
@@ -79,21 +80,18 @@ public class RecherchePageController {
         return "redirect:/moi/recherches";
     }
 
-    /** Page des notifications. */
     @GetMapping(value = "/moi/notifications", produces = HTML)
     public String notifications(@PageableDefault Pageable pageable, Acteur acteur, Model model) {
         model.addAttribute("page", notifications.lister(acteur, false, pageable).map(RechercheVues::vue));
         return "recherches/notifications";
     }
 
-    /** Marque une notification comme lue. */
     @PatchMapping(value = "/moi/notifications/{id}", produces = HTML)
     public String marquerLue(@PathVariable Long id, Acteur acteur) {
         notifications.marquerLue(acteur, id);
         return "redirect:/moi/notifications";
     }
 
-    /** Marque toutes les notifications comme lues. */
     @PatchMapping(value = "/moi/notifications", produces = HTML)
     public String toutMarquerLu(Acteur acteur, RedirectAttributes flash) {
         notifications.toutMarquerLu(acteur);

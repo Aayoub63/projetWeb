@@ -9,6 +9,8 @@ public interface FavoriRepository extends Repository<Favori, Long> {
 
     Favori saveAndFlush(Favori favori);
 
+    long countByUtilisateurId(Long utilisateurId);
+
     boolean existsByUtilisateurIdAndAnnonceId(Long utilisateurId, Long annonceId);
 
     long deleteByUtilisateurIdAndAnnonceId(Long utilisateurId, Long annonceId);

@@ -10,7 +10,7 @@ import java.util.Set;
  * et la génération des notifications. Les filtres se combinent par un ET ; pour les mots-clés,
  * il suffit d'un mot-clé en commun.
  */
-public record CriteresRecherche(String texte, String departementCode, Etat etat, ModeRemise modeRemise,
+public record CriteresRecherche(String texte, String departementCode, Categorie categorie, Etat etat, ModeRemise modeRemise,
                                 Set<String> motsCles, Long auteurId, boolean disponiblesUniquement) {
 
     public CriteresRecherche {
@@ -21,19 +21,19 @@ public record CriteresRecherche(String texte, String departementCode, Etat etat,
 
     /** Critères vides : toutes les annonces visibles. */
     public static CriteresRecherche aucun() {
-        return new CriteresRecherche(null, null, null, null, Set.of(), null, false);
+        return new CriteresRecherche(null, null, null, null, null, Set.of(), null, false);
     }
 
     /** Critères choisis par l'utilisateur, sans filtre sur l'auteur ni sur la disponibilité. */
-    public static CriteresRecherche de(String texte, String departementCode, Etat etat, ModeRemise modeRemise,
-                                       Collection<String> motsCles) {
-        return new CriteresRecherche(texte, departementCode, etat, modeRemise,
+    public static CriteresRecherche de(String texte, String departementCode, Categorie categorie, Etat etat,
+                                       ModeRemise modeRemise, Collection<String> motsCles) {
+        return new CriteresRecherche(texte, departementCode, categorie, etat, modeRemise,
                 motsCles == null ? Set.of() : Set.copyOf(motsCles), null, false);
     }
 
     /** Une recherche sauvegardée sans aucun critère correspondrait à toutes les annonces. */
     public boolean estVide() {
-        return texte == null && departementCode == null && etat == null && modeRemise == null && motsCles.isEmpty();
+        return texte == null && departementCode == null && categorie == null && etat == null && modeRemise == null && motsCles.isEmpty();
     }
 
     /**
@@ -43,6 +43,9 @@ public record CriteresRecherche(String texte, String departementCode, Etat etat,
      */
     public boolean correspond(Annonce annonce) {
         if (departementCode != null && !departementCode.equals(annonce.getDepartement().getCode())) {
+            return false;
+        }
+        if (categorie != null && categorie != annonce.getCategorie()) {
             return false;
         }
         if (etat != null && etat != annonce.getEtat()) {

@@ -30,7 +30,7 @@ class NotificationsAtomiciteTest extends TestIntegration {
 
     @Test
     void un_echec_de_l_ecouteur_annule_la_publication() {
-        when(recherches.candidates(any(), any(), any(), any(), any())).thenThrow(new IllegalStateException("panne simulée"));
+        when(recherches.candidates(any(), any(), any(), any(), any(), any())).thenThrow(new IllegalStateException("panne simulée"));
         Personne alice = jeu.membre();
 
         assertThatThrownBy(() -> annonces.publier(alice.acteur(), Jeu.contenu("Annonce", "63")))

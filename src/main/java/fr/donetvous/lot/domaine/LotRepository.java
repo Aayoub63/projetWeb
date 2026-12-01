@@ -1,6 +1,7 @@
 package fr.donetvous.lot.domaine;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
@@ -31,6 +32,10 @@ public interface LotRepository extends Repository<Lot, Long> {
     Optional<Lot> findPourModification(@Param("id") Long id);
 
     Page<Lot> findByDonneurIdOrderByDateCreationDesc(Long donneurId, Pageable pageable);
+
+    List<Lot> findByBeneficiaireIdAndStatutOrderByDateReservationDesc(Long beneficiaireId, StatutLot statut);
+
+    List<Lot> findByDonneurIdAndStatutOrderByDateReservationDesc(Long donneurId, StatutLot statut);
 
     /** Lots visibles publiquement : en cours, donneur actif, aucune annonce masquée. */
     @Query(value = """

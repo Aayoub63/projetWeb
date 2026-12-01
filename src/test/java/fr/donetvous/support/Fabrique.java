@@ -7,6 +7,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.ReflectionUtils;
 
 import fr.donetvous.annonce.domaine.Annonce;
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.ContenuAnnonce;
 import fr.donetvous.annonce.domaine.Departement;
 import fr.donetvous.annonce.domaine.Etat;
@@ -22,7 +23,7 @@ public final class Fabrique {
     }
 
     public static Utilisateur membre(long id) {
-        Utilisateur utilisateur = Utilisateur.membre("m" + id + "@test.fr", "Membre " + id, "hash", MAINTENANT);
+        Utilisateur utilisateur = Utilisateur.membre("m" + id + "@test.fr", "Membre " + id, "hash", null, MAINTENANT);
         ReflectionTestUtils.setField(utilisateur, "id", id);
         return utilisateur;
     }
@@ -41,7 +42,7 @@ public final class Fabrique {
 
     public static Annonce annonce(long id, Utilisateur auteur, String titre, String departement, Etat etat,
                                   ModeRemise mode, String... motsCles) {
-        Annonce annonce = Annonce.publier(auteur, new ContenuAnnonce(titre, "Description de " + titre, etat, departement,
+        Annonce annonce = Annonce.publier(auteur, new ContenuAnnonce(titre, "Description de " + titre, Categorie.AUTRE, etat, departement,
                 null, mode, Set.of(motsCles)), departement(departement), MAINTENANT);
         ReflectionTestUtils.setField(annonce, "id", id);
         return annonce;

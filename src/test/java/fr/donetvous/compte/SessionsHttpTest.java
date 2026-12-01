@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.net.CookieManager;
+import java.net.HttpCookie;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -102,7 +103,7 @@ class SessionsHttpTest {
 
         String cookieSession() {
             return cookies.getCookieStore().getCookies().stream().filter(c -> c.getName().equals("SESSION"))
-                    .map(java.net.HttpCookie::getValue).findFirst().orElse(null);
+                    .map(HttpCookie::getValue).findFirst().orElse(null);
         }
 
         void connecter(String email) throws IOException, InterruptedException {

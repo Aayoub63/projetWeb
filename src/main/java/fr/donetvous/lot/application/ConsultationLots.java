@@ -43,7 +43,6 @@ public class ConsultationLots {
         return lot;
     }
 
-    /** Vrai si l'acteur peut voir ce lot. */
     public boolean estVisible(Acteur acteur, Lot lot) {
         return permissions.peutConsulter(acteur, lot, annonces.duLot(lot.getId()));
     }
@@ -53,7 +52,6 @@ public class ConsultationLots {
         return lots.findById(id).orElseThrow(() -> new Erreurs.Introuvable("Lot introuvable."));
     }
 
-    /** Annonces d'un lot. */
     public List<Annonce> annoncesDe(Lot lot) {
         return annonces.duLot(lot.getId());
     }
@@ -67,6 +65,16 @@ public class ConsultationLots {
     public Page<Lot> visibles(Pageable pageable) {
         return lots.visibles(EnumSet.of(StatutLot.DISPONIBLE, StatutLot.RESERVE), StatutCompte.ACTIF,
                 Visibilite.MASQUEE, Paginations.sansTri(pageable));
+    }
+
+    /** Lots réservés pour l'acteur. */
+    public List<Lot> reservesPour(Acteur acteur) {
+        return lots.findByBeneficiaireIdAndStatutOrderByDateReservationDesc(acteur.id(), StatutLot.RESERVE);
+    }
+
+    /** Lots de l'acteur réservés pour quelqu'un. */
+    public List<Lot> reservesParLeDonneur(Acteur acteur) {
+        return lots.findByDonneurIdAndStatutOrderByDateReservationDesc(acteur.id(), StatutLot.RESERVE);
     }
 
     /** Lots créés par l'acteur, les plus récents d'abord. */

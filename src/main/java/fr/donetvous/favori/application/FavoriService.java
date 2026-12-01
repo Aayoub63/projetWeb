@@ -60,10 +60,14 @@ public class FavoriService {
         favoris.deleteByUtilisateurIdAndAnnonceId(acteur.id(), annonceId);
     }
 
-    /** Vrai si l'annonce est dans les favoris de l'acteur. */
     @Transactional(readOnly = true)
     public boolean estFavori(Acteur acteur, Long annonceId) {
         return favoris.existsByUtilisateurIdAndAnnonceId(acteur.id(), annonceId);
+    }
+
+    @Transactional(readOnly = true)
+    public long nombre(Acteur acteur) {
+        return favoris.countByUtilisateurId(acteur.id());
     }
 
     /** Favoris de l'acteur, les plus récents d'abord. */

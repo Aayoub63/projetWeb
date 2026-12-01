@@ -43,6 +43,9 @@ public final class AnnonceSpecifications {
             if (criteres.departementCode() != null) {
                 conditions.add(cb.equal(racine.get("departement").get("code"), criteres.departementCode()));
             }
+            if (criteres.categorie() != null) {
+                conditions.add(cb.equal(racine.get("categorie"), criteres.categorie()));
+            }
             if (criteres.etat() != null) {
                 conditions.add(cb.equal(racine.get("etat"), criteres.etat()));
             }

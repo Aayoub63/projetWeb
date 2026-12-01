@@ -2,7 +2,9 @@ package fr.donetvous.reservation.web;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,6 +24,13 @@ public class ReservationPageController {
 
     public ReservationPageController(ReservationService service) {
         this.service = service;
+    }
+
+    /** Page « Mes réservations ». */
+    @GetMapping(value = "/moi/reservations", produces = MediaType.TEXT_HTML_VALUE)
+    public String mesReservations(Acteur acteur, Model model) {
+        model.addAttribute("reservations", ReservationsVue.de(service.mesReservations(acteur)));
+        return "reservations/liste";
     }
 
     /** Réserve l'annonce pour l'interlocuteur, depuis la conversation, puis y revient. */

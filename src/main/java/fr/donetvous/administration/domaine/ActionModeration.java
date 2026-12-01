@@ -19,9 +19,37 @@ import fr.donetvous.compte.domaine.Utilisateur;
 @Table(name = "action_moderation")
 public class ActionModeration {
 
-    public enum Type { MASQUER, REAFFICHER, SUSPENDRE, REACTIVER }
+    public enum Type {
+        MASQUER("Masquage"),
+        REAFFICHER("Rétablissement"),
+        SUSPENDRE("Suspension"),
+        REACTIVER("Réactivation");
 
-    public enum Cible { ANNONCE, UTILISATEUR }
+        private final String libelle;
+
+        Type(String libelle) {
+            this.libelle = libelle;
+        }
+
+        public String getLibelle() {
+            return libelle;
+        }
+    }
+
+    public enum Cible {
+        ANNONCE("Annonce"),
+        UTILISATEUR("Compte");
+
+        private final String libelle;
+
+        Cible(String libelle) {
+            this.libelle = libelle;
+        }
+
+        public String getLibelle() {
+            return libelle;
+        }
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

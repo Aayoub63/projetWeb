@@ -1,5 +1,6 @@
 package fr.donetvous.compte.application;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Optional;
 
@@ -17,6 +18,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import fr.donetvous.commun.erreur.Erreurs;
 import fr.donetvous.commun.http.Paginations;
+import fr.donetvous.compte.domaine.Genre;
 import fr.donetvous.compte.domaine.StatutCompte;
 import fr.donetvous.compte.domaine.Utilisateur;
 import fr.donetvous.compte.domaine.UtilisateurRepository;
@@ -25,6 +27,7 @@ import fr.donetvous.compte.domaine.UtilisateurRepository;
 public class CompteService {
 
     private static final Logger JOURNAL = LoggerFactory.getLogger(CompteService.class);
+    private static final int LONGUEUR_MAXIMALE_MOT_DE_PASSE = 72;
 
     private final UtilisateurRepository utilisateurs;
     private final PasswordEncoder encodeur;
@@ -42,17 +45,28 @@ public class CompteService {
     /** Crée un compte membre ; 409 si l'email est déjà utilisé, même en cas d'inscriptions simultanées. */
     @Transactional
     public Utilisateur inscrire(Inscription inscription) {
+        // BCrypt ne prend en compte que 72 octets et Spring Security refuse d'encoder au-delà.
+        if (inscription.motDePasse().getBytes(StandardCharsets.UTF_8).length > LONGUEUR_MAXIMALE_MOT_DE_PASSE) {
+            throw new Erreurs.Invalide("Mot de passe trop long : 72 octets au plus (un caractère accentué en compte deux).");
+        }
         String email = Emails.normaliser(inscription.email());
         if (utilisateurs.existsByEmail(email)) {
             throw new Erreurs.Conflit("Un compte existe déjà avec cet email.");
         }
         Utilisateur membre = Utilisateur.membre(email, inscription.nomAffiche().trim(),
-                encodeur.encode(inscription.motDePasse()), horloge.instant());
+                encodeur.encode(inscription.motDePasse()), inscription.genre(), horloge.instant());
         try {
             return utilisateurs.saveAndFlush(membre);
         } catch (DataIntegrityViolationException inscriptionSimultanee) {
             throw new Erreurs.Conflit("Un compte existe déjà avec cet email.");
         }
+    }
+
+    @Transactional
+    public Utilisateur changerGenre(Long id, Genre genre) {
+        Utilisateur utilisateur = exiger(id);
+        utilisateur.changerGenre(genre);
+        return utilisateur;
     }
 
     /** Renvoie l'utilisateur, ou 404 s'il n'existe pas. */
@@ -103,7 +117,6 @@ public class CompteService {
         });
     }
 
-    /** Réactive un compte suspendu. */
     @Transactional
     public Utilisateur reactiver(Long id) {
         Utilisateur utilisateur = exiger(id);
@@ -124,6 +137,6 @@ public class CompteService {
         }
     }
 
-    public record Inscription(String email, String nomAffiche, String motDePasse) {
+    public record Inscription(String email, String nomAffiche, String motDePasse, Genre genre) {
     }
 }

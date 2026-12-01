@@ -28,7 +28,7 @@ public class RacineApiController {
     public ResponseEntity<RepresentationModel<?>> racine(Acteur acteur) {
         RepresentationModel<?> racine = new RepresentationModel<>();
         racine.add(Liens.vers("self", "/"));
-        racine.add(Link.of(Liens.uri("/annonces") + "{?q,departement,etat,modeRemise,motCle*,auteur,disponibles,page,size,sort}", "annonces"));
+        racine.add(Link.of(Liens.uri("/annonces") + "{?q,departement,categorie,etat,modeRemise,motCle*,auteur,disponibles,page,size,sort}", "annonces"));
         racine.add(Liens.vers("lots", "/lots"));
         racine.add(Liens.vers("csrf", "/csrf"));
         if (acteur.estAnonyme()) {

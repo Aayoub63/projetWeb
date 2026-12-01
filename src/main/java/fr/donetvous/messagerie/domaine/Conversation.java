@@ -79,12 +79,10 @@ public class Conversation {
         return conversation;
     }
 
-    /** Vrai si l'utilisateur donné participe à la conversation. */
     public boolean estParticipant(Long utilisateurId) {
         return donneur.getId().equals(utilisateurId) || demandeur.getId().equals(utilisateurId);
     }
 
-    /** Vrai si l'utilisateur donné est le donneur. */
     public boolean estDonneur(Long utilisateurId) {
         return donneur.getId().equals(utilisateurId);
     }

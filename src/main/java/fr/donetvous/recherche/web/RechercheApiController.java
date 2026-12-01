@@ -117,7 +117,6 @@ public class RechercheApiController {
         return RechercheVues.modele(notifications.marquerLue(acteur, id));
     }
 
-    /** Marque toutes les notifications comme lues. */
     @PatchMapping(value = "/moi/notifications", consumes = {TypesMedia.MERGE_PATCH, MediaType.APPLICATION_JSON_VALUE})
     public ResponseEntity<Void> toutMarquerLu(@RequestBody RechercheVues.ChangementLecture corps, Acteur acteur) {
         if (!Boolean.TRUE.equals(corps.lue())) {

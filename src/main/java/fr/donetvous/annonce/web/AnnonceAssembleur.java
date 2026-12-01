@@ -1,6 +1,5 @@
 package fr.donetvous.annonce.web;
 
-import java.util.List;
 
 import org.springframework.hateoas.EntityModel;
 import org.springframework.stereotype.Component;
@@ -25,7 +24,7 @@ public class AnnonceAssembleur {
         boolean auteurOuAdmin = annonce.estAuteur(acteur.id()) || acteur.estAdmin();
         boolean concerneParLaReservation = auteurOuAdmin || annonce.estBeneficiaire(acteur.id());
         return new AnnonceVue(
-                annonce.getId(), annonce.getTitre(), annonce.getDescription(), annonce.getEtat(),
+                annonce.getId(), annonce.getTitre(), annonce.getDescription(), annonce.getCategorie(), annonce.getEtat(),
                 annonce.getEtat().getLibelle(), annonce.getDisponibilite(), annonce.getVisibilite(),
                 auteurOuAdmin ? annonce.getMotifMasquage() : null,
                 annonce.getDepartement().getCode(), annonce.getDepartement().getNom(), annonce.getVille(),
@@ -43,7 +42,7 @@ public class AnnonceAssembleur {
         if (permissions.peutConsulter(acteur, annonce)) {
             return vue(annonce, acteur);
         }
-        return new AnnonceVue(annonce.getId(), annonce.getTitre(), null, null, null, annonce.getDisponibilite(),
+        return new AnnonceVue(annonce.getId(), annonce.getTitre(), null, annonce.getCategorie(), null, null, annonce.getDisponibilite(),
                 annonce.getVisibilite(), null, null, null, null, null, null, null, null, null, null, null, null);
     }
 

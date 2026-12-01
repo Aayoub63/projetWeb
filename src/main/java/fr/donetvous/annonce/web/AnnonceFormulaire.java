@@ -1,6 +1,5 @@
 package fr.donetvous.annonce.web;
 
-import java.util.List;
 import java.util.Set;
 
 import jakarta.validation.constraints.NotBlank;
@@ -8,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import fr.donetvous.annonce.domaine.Annonce;
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.ContenuAnnonce;
 import fr.donetvous.annonce.domaine.Etat;
 import fr.donetvous.annonce.domaine.ModeRemise;
@@ -22,6 +22,9 @@ public class AnnonceFormulaire {
     @NotBlank(message = "La description est obligatoire.")
     @Size(max = 4000, message = "4000 caractères au plus.")
     private String description;
+
+    @NotNull(message = "Choisissez une catégorie.")
+    private Categorie categorie;
 
     @NotNull(message = "Choisissez l'état de l'objet.")
     private Etat etat;
@@ -45,6 +48,7 @@ public class AnnonceFormulaire {
         AnnonceFormulaire formulaire = new AnnonceFormulaire();
         formulaire.titre = annonce.getTitre();
         formulaire.description = annonce.getDescription();
+        formulaire.categorie = annonce.getCategorie();
         formulaire.etat = annonce.getEtat();
         formulaire.departementCode = annonce.getDepartement().getCode();
         formulaire.ville = annonce.getVille();
@@ -54,9 +58,8 @@ public class AnnonceFormulaire {
         return formulaire;
     }
 
-    /** Contenu saisi, prêt à être transmis au service. */
     public ContenuAnnonce contenu() {
-        return new ContenuAnnonce(titre, description, etat, departementCode, ville, modeRemise,
+        return new ContenuAnnonce(titre, description, categorie, etat, departementCode, ville, modeRemise,
                 motsCles == null ? Set.of() : Set.of(motsCles));
     }
 
@@ -74,6 +77,14 @@ public class AnnonceFormulaire {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Categorie getCategorie() {
+        return categorie;
+    }
+
+    public void setCategorie(Categorie categorie) {
+        this.categorie = categorie;
     }
 
     public Etat getEtat() {

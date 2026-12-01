@@ -42,7 +42,6 @@ public class Notification {
         this.dateCreation = maintenant;
     }
 
-    /** Marque la notification comme lue. */
     public void marquerLue() {
         lue = true;
     }

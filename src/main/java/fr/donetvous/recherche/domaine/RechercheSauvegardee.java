@@ -19,6 +19,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.CriteresRecherche;
 import fr.donetvous.annonce.domaine.Departement;
 import fr.donetvous.annonce.domaine.Etat;
@@ -29,6 +30,9 @@ import fr.donetvous.compte.domaine.Utilisateur;
 @Entity
 @Table(name = "recherche_sauvegardee")
 public class RechercheSauvegardee {
+
+    private static final int LONGUEUR_MAXIMALE_NOM = 80;
+    private static final int LONGUEUR_MAXIMALE_TEXTE = 100;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,6 +49,9 @@ public class RechercheSauvegardee {
     @ManyToOne
     @JoinColumn(name = "departement_code")
     private Departement departement;
+
+    @Enumerated(EnumType.STRING)
+    private Categorie categorie;
 
     @Enumerated(EnumType.STRING)
     private Etat etat;
@@ -82,9 +89,17 @@ public class RechercheSauvegardee {
         if (criteres.estVide()) {
             throw new Erreurs.Invalide("Une recherche sauvegardée doit avoir au moins un critère.");
         }
-        nom = nouveauNom.trim();
+        String nomNettoye = nouveauNom == null ? "" : nouveauNom.trim();
+        if (nomNettoye.isEmpty() || nomNettoye.length() > LONGUEUR_MAXIMALE_NOM) {
+            throw new Erreurs.Invalide("Le nom d'une recherche compte entre 1 et " + LONGUEUR_MAXIMALE_NOM + " caractères.");
+        }
+        if (criteres.texte() != null && criteres.texte().length() > LONGUEUR_MAXIMALE_TEXTE) {
+            throw new Erreurs.Invalide("Le texte recherché ne peut pas dépasser " + LONGUEUR_MAXIMALE_TEXTE + " caractères.");
+        }
+        nom = nomNettoye;
         texte = criteres.texte();
         departement = nouveauDepartement;
+        categorie = criteres.categorie();
         etat = criteres.etat();
         modeRemise = criteres.modeRemise();
         motsCles.clear();
@@ -92,14 +107,13 @@ public class RechercheSauvegardee {
         notificationsActives = alertes;
     }
 
-    /** Active ou désactive les notifications. */
     public void changerNotifications(boolean actives) {
         notificationsActives = actives;
     }
 
     /** Critères de la recherche, sous la même forme que ceux de la recherche d'annonces. */
     public CriteresRecherche criteres() {
-        return new CriteresRecherche(texte, departement == null ? null : departement.getCode(), etat, modeRemise,
+        return new CriteresRecherche(texte, departement == null ? null : departement.getCode(), categorie, etat, modeRemise,
                 motsCles, null, false);
     }
 

@@ -14,11 +14,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import fr.donetvous.annonce.application.AnnonceService;
 import fr.donetvous.annonce.domaine.Annonce;
 import fr.donetvous.annonce.domaine.CriteresRecherche;
 import fr.donetvous.messagerie.application.ConversationService;
@@ -32,14 +34,14 @@ import fr.donetvous.support.TestIntegration;
  */
 class SecuriteTest extends TestIntegration {
 
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     private ConversationService conversations;
 
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     private RechercheSauvegardeeService recherches;
 
-    @org.springframework.beans.factory.annotation.Autowired
-    private fr.donetvous.annonce.application.AnnonceService annonceService;
+    @Autowired
+    private AnnonceService annonceService;
 
     @Test
     void les_donnees_privees_d_un_membre_sont_introuvables_pour_les_autres() throws Exception {
@@ -48,7 +50,7 @@ class SecuriteTest extends TestIntegration {
         Personne intrus = jeu.membre();
         Annonce annonce = jeu.annonce(alice, "63");
         Long conversation = conversations.contacterPourAnnonce(bruno.acteur(), annonce.getId(), "Bonjour").conversation().getId();
-        Long recherche = recherches.creer(alice.acteur(), "R", CriteresRecherche.de("x", null, null, null, List.of()), true).getId();
+        Long recherche = recherches.creer(alice.acteur(), "R", CriteresRecherche.de("x", null, null, null, null, List.of()), true).getId();
 
         mvc.perform(api(get("/conversations/{id}", conversation)).with(user(intrus.principal()))).andExpect(status().isNotFound());
         mvc.perform(api(get("/conversations/{id}/messages", conversation)).with(user(intrus.principal()))).andExpect(status().isNotFound());

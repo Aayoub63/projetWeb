@@ -42,6 +42,9 @@ public class Annonce {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    private Categorie categorie;
+
+    @Enumerated(EnumType.STRING)
     private Etat etat;
 
     @Enumerated(EnumType.STRING)
@@ -163,7 +166,6 @@ public class Annonce {
         dateModification = maintenant;
     }
 
-    /** Rend l'annonce de nouveau visible. */
     public void reafficher(Instant maintenant) {
         if (visibilite == Visibilite.VISIBLE) {
             throw new Erreurs.Conflit("Cette annonce est déjà visible.");
@@ -203,22 +205,18 @@ public class Annonce {
         dateModification = maintenant;
     }
 
-    /** Vrai si l'utilisateur donné est l'auteur de l'annonce. */
     public boolean estAuteur(Long utilisateurId) {
         return auteur.getId().equals(utilisateurId);
     }
 
-    /** Vrai si l'utilisateur donné est le bénéficiaire de la réservation. */
     public boolean estBeneficiaire(Long utilisateurId) {
         return beneficiaire != null && beneficiaire.getId().equals(utilisateurId);
     }
 
-    /** Vrai si l'annonce n'est pas masquée par la modération. */
     public boolean estVisible() {
         return visibilite == Visibilite.VISIBLE;
     }
 
-    /** Vrai si l'annonce appartient à un lot. */
     public boolean estDansUnLot() {
         return lotId != null;
     }
@@ -231,6 +229,7 @@ public class Annonce {
     private void appliquer(ContenuAnnonce contenu, Departement nouveauDepartement, Instant maintenant) {
         titre = contenu.titre().trim();
         description = contenu.description().trim();
+        categorie = contenu.categorie() == null ? Categorie.AUTRE : contenu.categorie();
         etat = contenu.etat();
         departement = nouveauDepartement;
         ville = contenu.ville() == null || contenu.ville().isBlank() ? null : contenu.ville().trim();
@@ -268,6 +267,10 @@ public class Annonce {
 
     public String getDescription() {
         return description;
+    }
+
+    public Categorie getCategorie() {
+        return categorie;
     }
 
     public Etat getEtat() {

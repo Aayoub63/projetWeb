@@ -57,8 +57,10 @@ public class ErreursApi extends ResponseEntityExceptionHandler {
         boolean conversionImpossible = erreur.getFieldErrors().stream().anyMatch(e -> e.isBindingFailure());
         HttpStatus statut = conversionImpossible ? HttpStatus.BAD_REQUEST : HttpStatus.UNPROCESSABLE_CONTENT;
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(statut, "Données invalides.");
+        // Le message d'un échec de conversion cite les classes Java : on ne le renvoie pas au client.
         List<Map<String, String>> champs = erreur.getFieldErrors().stream()
-                .map(e -> Map.of("champ", e.getField(), "message", String.valueOf(e.getDefaultMessage())))
+                .map(e -> Map.of("champ", e.getField(),
+                        "message", e.isBindingFailure() ? "Valeur non reconnue." : String.valueOf(e.getDefaultMessage())))
                 .toList();
         probleme.setProperty("erreurs", champs);
         return ResponseEntity.status(statut).body(probleme);

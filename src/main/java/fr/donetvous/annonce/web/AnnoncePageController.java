@@ -25,6 +25,7 @@ import fr.donetvous.annonce.application.AnnoncePermissions;
 import fr.donetvous.annonce.application.AnnonceService;
 import fr.donetvous.annonce.application.ConsultationAnnonces;
 import fr.donetvous.annonce.domaine.Annonce;
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.Etat;
 import fr.donetvous.annonce.domaine.ModeRemise;
 import fr.donetvous.commun.erreur.ErreurApplicative;
@@ -84,7 +85,6 @@ public class AnnoncePageController {
         return "annonces/detail";
     }
 
-    /** Formulaire de publication. */
     @GetMapping(value = "/annonces/nouvelle", produces = HTML)
     public String nouvelle(Model model) {
         model.addAttribute("formulaire", new AnnonceFormulaire());
@@ -172,6 +172,7 @@ public class AnnoncePageController {
 
     private void ajouterReferentiels(Model model) {
         model.addAttribute("departements", consultation.departements());
+        model.addAttribute("categories", Categorie.values());
         model.addAttribute("etats", Etat.values());
         model.addAttribute("modesRemise", ModeRemise.values());
     }

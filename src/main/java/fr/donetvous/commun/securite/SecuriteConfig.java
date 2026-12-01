@@ -8,7 +8,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Une seule chaîne de filtres et un seul mécanisme d'authentification (la session),
@@ -24,16 +27,16 @@ public class SecuriteConfig {
     private static final String ADMIN = Role.ADMIN.name();
 
     @Bean
-    SecurityFilterChain filtres(HttpSecurity http) throws Exception {
+    SecurityFilterChain filtres(HttpSecurity http, LimiteurConnexions limiteur, JsonMapper json) throws Exception {
         HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
-        ReponsesSecurite reponses = new ReponsesSecurite(requestCache);
+        ReponsesSecurite reponses = new ReponsesSecurite(requestCache, limiteur, json);
         // Seules les pages HTML mémorisent la requête d'origine : un client API reçoit un 401
         // sans qu'une session soit créée pour lui.
         requestCache.setRequestMatcher(reponses.navigateur());
 
         http
             .authorizeHttpRequests(regles -> regles
-                .requestMatchers("/css/**", "/js/**", "/favicon.ico", "/error", "/actuator/health/**").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/img/**", "/fonts/**", "/favicon.ico", "/error", "/actuator/health/**").permitAll()
                 .requestMatchers("/admin/**").hasRole(ADMIN)
                 .requestMatchers("/moi").authenticated()
                 .requestMatchers("/moi/**", "/conversations/**").hasRole(MEMBRE)
@@ -57,6 +60,7 @@ public class SecuriteConfig {
                 .invalidateHttpSession(true)
                 .deleteCookies("SESSION")
                 .logoutSuccessHandler(reponses.succesDeconnexion()))
+            .addFilterBefore(new FiltreLimiteConnexions(limiteur, reponses), UsernamePasswordAuthenticationFilter.class)
             .requestCache(cache -> cache.requestCache(requestCache))
             .exceptionHandling(erreurs -> erreurs
                 .authenticationEntryPoint(reponses.pointEntree())

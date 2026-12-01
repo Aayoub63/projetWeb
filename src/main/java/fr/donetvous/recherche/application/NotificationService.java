@@ -49,7 +49,7 @@ public class NotificationService {
         Annonce annonce = annonces.trouver(evenement.annonceId());
         Instant maintenant = horloge.instant();
         for (RechercheSauvegardee recherche : recherches.candidates(annonce.getAuteur().getId(),
-                annonce.getDepartement().getCode(), annonce.getEtat(), annonce.getModeRemise(), StatutCompte.ACTIF)) {
+                annonce.getDepartement().getCode(), annonce.getCategorie(), annonce.getEtat(), annonce.getModeRemise(), StatutCompte.ACTIF)) {
             if (recherche.criteres().correspond(annonce)) {
                 notifications.save(new Notification(recherche, annonce, maintenant));
             }
@@ -64,7 +64,6 @@ public class NotificationService {
                 : notifications.findByRechercheProprietaireIdOrderByDateCreationDesc(acteur.id(), Paginations.sansTri(pageable));
     }
 
-    /** Nombre de notifications non lues de l'acteur. */
     @Transactional(readOnly = true)
     public long nombreNonLues(Acteur acteur) {
         return notifications.countByRechercheProprietaireIdAndLueFalse(acteur.id());
@@ -79,7 +78,6 @@ public class NotificationService {
         return notification;
     }
 
-    /** Marque toutes les notifications de l'acteur comme lues. */
     @Transactional
     public int toutMarquerLu(Acteur acteur) {
         return notifications.toutMarquerLu(acteur.id());

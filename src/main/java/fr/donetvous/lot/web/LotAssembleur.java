@@ -27,7 +27,7 @@ public class LotAssembleur {
         return new LotVue(lot.getId(), lot.getTitre(), lot.getStatut(), lot.getStatut().getLibelle(),
                 lot.getDonneur().getId(), lot.getDonneur().getNomAffiche(), lot.getDateCreation(),
                 concerne && lot.getBeneficiaire() != null ? lot.getBeneficiaire().getNomAffiche() : null,
-                annonces.stream().map(a -> new LotVue.ElementLot(a.getId(), a.getTitre(), a.getEtat().getLibelle(),
+                annonces.stream().map(a -> new LotVue.ElementLot(a.getId(), a.getTitre(), a.getCategorie(), a.getEtat().getLibelle(),
                         a.getDisponibilite())).toList(),
                 lot.getCompositionDissoute());
     }

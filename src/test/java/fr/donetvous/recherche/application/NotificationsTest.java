@@ -1,6 +1,7 @@
 package fr.donetvous.recherche.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import fr.donetvous.annonce.application.AnnonceService;
 import fr.donetvous.annonce.domaine.Annonce;
 import fr.donetvous.annonce.domaine.CriteresRecherche;
+import fr.donetvous.commun.erreur.Erreurs;
 import fr.donetvous.compte.application.CompteService;
 import fr.donetvous.support.Jeu;
 import fr.donetvous.support.Jeu.Personne;
@@ -32,7 +34,7 @@ class NotificationsTest extends TestIntegration {
     void une_nouvelle_annonce_correspondante_cree_une_seule_notification() {
         String motCle = Jeu.motCleUnique();
         Personne chloe = jeu.membre();
-        recherches.creer(chloe.acteur(), "Vélos 63", CriteresRecherche.de(null, "63", null, null, List.of(motCle)), true);
+        recherches.creer(chloe.acteur(), "Vélos 63", CriteresRecherche.de(null, "63", null, null, null, List.of(motCle)), true);
 
         Annonce correspondante = jeu.annonce(jeu.membre(), "63", motCle);
         jeu.annonce(jeu.membre(), "75", motCle);
@@ -97,8 +99,8 @@ class NotificationsTest extends TestIntegration {
         jeu.annonce(jeu.membre(), "63", motCle);
         Long id = notifications.lister(chloe.acteur(), true, Pageable.unpaged()).getContent().getFirst().getId();
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> notifications.marquerLue(jeu.membre().acteur(), id))
-                .isInstanceOf(fr.donetvous.commun.erreur.Erreurs.Introuvable.class);
+        assertThatThrownBy(() -> notifications.marquerLue(jeu.membre().acteur(), id))
+                .isInstanceOf(Erreurs.Introuvable.class);
         notifications.marquerLue(chloe.acteur(), id);
         assertThat(notifications.nombreNonLues(chloe.acteur())).isZero();
     }
@@ -108,12 +110,12 @@ class NotificationsTest extends TestIntegration {
         Personne chloe = jeu.membre();
         recherches.creer(chloe.acteur(), "Vélos", critere(Jeu.motCleUnique()), true);
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> recherches.creer(chloe.acteur(), "Vélos", critere("autre"), true))
-                .isInstanceOf(fr.donetvous.commun.erreur.Erreurs.Conflit.class);
+        assertThatThrownBy(() -> recherches.creer(chloe.acteur(), "Vélos", critere("autre"), true))
+                .isInstanceOf(Erreurs.Conflit.class);
         recherches.creer(jeu.membre().acteur(), "Vélos", critere("autre"), true);
     }
 
     private static CriteresRecherche critere(String motCle) {
-        return CriteresRecherche.de(null, null, null, null, List.of(motCle));
+        return CriteresRecherche.de(null, null, null, null, null, List.of(motCle));
     }
 }

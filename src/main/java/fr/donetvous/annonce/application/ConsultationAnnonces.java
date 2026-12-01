@@ -2,6 +2,7 @@ package fr.donetvous.annonce.application;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import fr.donetvous.annonce.domaine.Annonce;
 import fr.donetvous.annonce.domaine.AnnonceRepository;
 import fr.donetvous.annonce.domaine.AnnonceSpecifications;
+import fr.donetvous.annonce.domaine.Categorie;
 import fr.donetvous.annonce.domaine.CriteresRecherche;
 import fr.donetvous.annonce.domaine.Departement;
 import fr.donetvous.annonce.domaine.DepartementRepository;
@@ -25,6 +28,7 @@ import fr.donetvous.annonce.domaine.Visibilite;
 import fr.donetvous.commun.erreur.Erreurs;
 import fr.donetvous.commun.http.Paginations;
 import fr.donetvous.commun.securite.Acteur;
+import fr.donetvous.compte.domaine.StatutCompte;
 
 /** Cas d'utilisation en lecture seule sur les annonces. */
 @Service
@@ -54,6 +58,40 @@ public class ConsultationAnnonces {
             }
         }
         return annonces.findAll(AnnonceSpecifications.pour(criteres), pageable);
+    }
+
+    /** Les annonces disponibles les plus récentes, pour la page d'accueil. */
+    public List<Annonce> dernieresDisponibles(int nombre) {
+        CriteresRecherche disponibles = new CriteresRecherche(null, null, null, null, null, Set.of(), null, true);
+        return annonces.findAll(AnnonceSpecifications.pour(disponibles),
+                PageRequest.of(0, nombre, Sort.by(Sort.Direction.DESC, "datePublication"))).getContent();
+    }
+
+    /** Nombre d'annonces disponibles par catégorie ; chaque catégorie est présente, au besoin avec 0. */
+    public Map<Categorie, Long> nombreParCategorie() {
+        Map<Categorie, Long> nombres = new EnumMap<>(Categorie.class);
+        for (Categorie categorie : Categorie.values()) {
+            nombres.put(categorie, 0L);
+        }
+        for (Object[] ligne : annonces.compterParCategorie(Visibilite.VISIBLE, Disponibilite.DISPONIBLE, StatutCompte.ACTIF)) {
+            nombres.put((Categorie) ligne[0], (Long) ligne[1]);
+        }
+        return nombres;
+    }
+
+    /** Annonces de l'acteur encore à donner (disponibles ou réservées). */
+    public long nombreEnCours(Acteur acteur) {
+        return annonces.countByAuteurIdAndDisponibiliteIn(acteur.id(), List.of(Disponibilite.DISPONIBLE, Disponibilite.RESERVEE));
+    }
+
+    /** Annonces individuelles réservées pour l'acteur. */
+    public List<Annonce> reserveesPour(Acteur acteur) {
+        return annonces.findByBeneficiaireIdAndDisponibiliteOrderByDateReservationDesc(acteur.id(), Disponibilite.RESERVEE);
+    }
+
+    /** Annonces individuelles de l'acteur réservées pour quelqu'un. */
+    public List<Annonce> reserveesParLAuteur(Acteur acteur) {
+        return annonces.findByAuteurIdAndDisponibiliteAndLotIdIsNullOrderByDateReservationDesc(acteur.id(), Disponibilite.RESERVEE);
     }
 
     /** 410 pour une annonce retirée, 404 pour une annonce que l'acteur ne peut pas voir. */
@@ -107,12 +145,10 @@ public class ConsultationAnnonces {
                 : annonces.findByVisibiliteOrderByDatePublicationDesc(visibilite, Paginations.sansTri(pageable));
     }
 
-    /** Nombre d'annonces publiées par un membre. */
     public long nombreDAnnonces(Long auteurId) {
         return annonces.countByAuteurId(auteurId);
     }
 
-    /** Département correspondant à un code, s'il existe. */
     public Optional<Departement> departement(String code) {
         return departements.findById(code);
     }

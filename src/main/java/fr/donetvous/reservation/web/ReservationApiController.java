@@ -30,6 +30,12 @@ public class ReservationApiController {
         this.service = service;
     }
 
+    /** GET /moi/reservations : réservations reçues et accordées par le membre (privé, no-store). */
+    @GetMapping("/moi/reservations")
+    public ReservationsVue mesReservations(Acteur acteur) {
+        return ReservationsVue.de(service.mesReservations(acteur));
+    }
+
     /** GET /annonces/{id}/reservation : 404 pour qui n'est pas concerné. */
     @GetMapping("/annonces/{id}/reservation")
     public EntityModel<Reservation> consulterAnnonce(@PathVariable Long id, Acteur acteur) {

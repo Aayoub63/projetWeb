@@ -56,7 +56,6 @@ public class LotService {
         return lot;
     }
 
-    /** Change le titre du lot. */
     public Lot renommer(Acteur acteur, Long id, String titre, Long versionAttendue) {
         Lot lot = chargerPourEcriture(acteur, id, versionAttendue);
         lot.renommer(titre, horloge.instant());

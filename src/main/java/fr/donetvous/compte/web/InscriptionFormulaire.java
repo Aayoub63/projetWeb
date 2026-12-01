@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import fr.donetvous.compte.application.CompteService;
+import fr.donetvous.compte.domaine.Genre;
 
 /** Le mot de passe : 12 caractères au moins, sans règle de composition (recommandations ANSSI et NIST). */
 public class InscriptionFormulaire {
@@ -19,12 +20,14 @@ public class InscriptionFormulaire {
     private String nomAffiche;
 
     @NotBlank(message = "Choisissez un mot de passe.")
-    @Size(min = 12, max = 128, message = "Entre 12 et 128 caractères.")
+    @Size(min = 12, max = 72, message = "Entre 12 et 72 caractères.")
     private String motDePasse;
+
+    private Genre genre;
 
     /** Données d'inscription, prêtes à être transmises au service. */
     public CompteService.Inscription commande() {
-        return new CompteService.Inscription(email, nomAffiche, motDePasse);
+        return new CompteService.Inscription(email, nomAffiche, motDePasse, genre);
     }
 
     public String getEmail() {
@@ -41,6 +44,14 @@ public class InscriptionFormulaire {
 
     public void setNomAffiche(String nomAffiche) {
         this.nomAffiche = nomAffiche;
+    }
+
+    public Genre getGenre() {
+        return genre;
+    }
+
+    public void setGenre(Genre genre) {
+        this.genre = genre;
     }
 
     public String getMotDePasse() {

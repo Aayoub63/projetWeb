@@ -39,6 +39,8 @@ import fr.donetvous.messagerie.domaine.MessageRepository;
 @Transactional
 public class ConversationService {
 
+    private static final int LONGUEUR_MAXIMALE_MESSAGE = 2000;
+
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final ConsultationAnnonces annonces;
@@ -159,6 +161,12 @@ public class ConversationService {
         return resultat;
     }
 
+    /** Nombre total de messages non lus par l'acteur. */
+    @Transactional(readOnly = true)
+    public long totalNonLus(Acteur acteur) {
+        return messages.compterTousNonLus(acteur.id(), Instant.EPOCH);
+    }
+
     /** Une réservation n'est possible que pour quelqu'un qui a pris contact au sujet de l'annonce. */
     @Transactional(readOnly = true)
     public boolean aContacteSurAnnonce(Long demandeurId, Long annonceId) {
@@ -174,6 +182,9 @@ public class ConversationService {
     private Message deposer(Conversation conversation, Acteur acteur, String contenu) {
         if (contenu == null || contenu.isBlank()) {
             throw new Erreurs.Invalide("Le message est vide.");
+        }
+        if (contenu.trim().length() > LONGUEUR_MAXIMALE_MESSAGE) {
+            throw new Erreurs.Invalide("Un message ne peut pas dépasser " + LONGUEUR_MAXIMALE_MESSAGE + " caractères.");
         }
         if (!conversation.estOuverte()) {
             throw new Erreurs.Conflit("Cette conversation est close : le lot a été dissous ou l'annonce retirée.");

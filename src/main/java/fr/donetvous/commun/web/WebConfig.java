@@ -77,7 +77,7 @@ public class WebConfig implements WebMvcConfigurer {
     /** Les fichiers statiques ne dépendent ni de Accept ni du cookie : pas de Vary, cache maximal. */
     private static boolean estStatique(HttpServletRequest requete) {
         String chemin = requete.getRequestURI().substring(requete.getContextPath().length());
-        return chemin.startsWith("/css/") || chemin.startsWith("/js/");
+        return chemin.startsWith("/css/") || chemin.startsWith("/js/") || chemin.startsWith("/img/") || chemin.startsWith("/fonts/");
     }
 
     /** Toutes les redirections "redirect:" deviennent des 303 See Other (motif Post/Redirect/Get). */

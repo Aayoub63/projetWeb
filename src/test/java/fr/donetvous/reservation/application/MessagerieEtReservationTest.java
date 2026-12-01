@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 
 import fr.donetvous.annonce.application.ConsultationAnnonces;
 import fr.donetvous.annonce.domaine.Annonce;
@@ -70,7 +71,7 @@ class MessagerieEtReservationTest extends TestIntegration {
         Long seconde = conversations.contacterPourAnnonce(bruno.acteur(), jeu.annonce(alice, "63").getId(), "b").conversation().getId();
         conversations.envoyer(bruno.acteur(), seconde, "c");
 
-        var nonLus = conversations.nonLus(alice.acteur(), conversations.lister(alice.acteur(), org.springframework.data.domain.Pageable.unpaged()).getContent());
+        var nonLus = conversations.nonLus(alice.acteur(), conversations.lister(alice.acteur(), Pageable.unpaged()).getContent());
 
         assertThat(nonLus).containsEntry(premiere, 1L).containsEntry(seconde, 2L);
         assertThat(conversations.nonLus(bruno.acteur(), conversations.consulter(bruno.acteur(), seconde))).isZero();

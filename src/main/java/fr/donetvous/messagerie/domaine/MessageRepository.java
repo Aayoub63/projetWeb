@@ -31,5 +31,13 @@ public interface MessageRepository extends Repository<Message, Long> {
     List<Object[]> compterNonLus(@Param("ids") Collection<Long> ids, @Param("utilisateurId") Long utilisateurId,
                                  @Param("origine") Instant origine);
 
+    /** Nombre total de messages non lus par l'utilisateur, toutes conversations confondues. */
+    @Query("""
+            select count(m) from Message m join m.conversation c
+            where (c.donneur.id = :utilisateurId or c.demandeur.id = :utilisateurId) and m.auteur.id <> :utilisateurId
+              and m.dateEnvoi > coalesce(case when c.donneur.id = :utilisateurId then c.dernierLuDonneur
+                                              else c.dernierLuDemandeur end, :origine)""")
+    long compterTousNonLus(@Param("utilisateurId") Long utilisateurId, @Param("origine") Instant origine);
+
     long countByConversationIdAndAuteurIdNotAndDateEnvoiAfter(Long conversationId, Long auteurId, Instant depuis);
 }

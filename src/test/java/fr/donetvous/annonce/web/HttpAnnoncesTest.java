@@ -19,10 +19,12 @@ import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.util.DigestUtils;
 
 import fr.donetvous.annonce.domaine.Annonce;
 import fr.donetvous.support.Jeu.Personne;
+import fr.donetvous.support.Jeu;
 import fr.donetvous.support.TestIntegration;
 
 /** Ressource /annonces : négociation de contenu, codes HTTP, cache et requêtes conditionnelles. */
@@ -190,7 +192,7 @@ class HttpAnnoncesTest extends TestIntegration {
 
     @Test
     void la_recherche_filtre_et_refuse_un_tri_non_autorise() throws Exception {
-        String motCle = fr.donetvous.support.Jeu.motCleUnique();
+        String motCle = Jeu.motCleUnique();
         Personne auteur = jeu.membre();
         jeu.annonce(auteur, "63", motCle);
         jeu.annonce(auteur, "75", motCle);
@@ -203,7 +205,7 @@ class HttpAnnoncesTest extends TestIntegration {
                 .andExpect(status().isBadRequest());
     }
 
-    private String etag(org.springframework.test.web.servlet.RequestBuilder requete) throws Exception {
+    private String etag(RequestBuilder requete) throws Exception {
         return mvc.perform(requete).andReturn().getResponse().getHeader(HttpHeaders.ETAG);
     }
 }

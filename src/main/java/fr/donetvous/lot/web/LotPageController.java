@@ -56,7 +56,6 @@ public class LotPageController {
         this.permissions = permissions;
     }
 
-    /** Page des lots publics. */
     @GetMapping(value = "/lots", produces = HTML)
     public String liste(@PageableDefault Pageable pageable, Acteur acteur, Model model, HttpServletResponse reponse) {
         Page<Lot> page = consultation.visibles(pageable);
@@ -66,7 +65,6 @@ public class LotPageController {
         return "lots/liste";
     }
 
-    /** Page « Mes lots ». */
     @GetMapping(value = "/moi/lots", produces = HTML)
     public String mesLots(@PageableDefault Pageable pageable, Acteur acteur, Model model) {
         Page<Lot> page = consultation.duDonneur(acteur, pageable);
@@ -92,7 +90,6 @@ public class LotPageController {
         return "lots/detail";
     }
 
-    /** Formulaire de création d'un lot. */
     @GetMapping(value = "/lots/nouveau", produces = HTML)
     public String nouveau(Acteur acteur, Model model) {
         model.addAttribute("formulaire", new LotFormulaire());

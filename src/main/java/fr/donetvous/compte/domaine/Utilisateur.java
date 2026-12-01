@@ -34,6 +34,9 @@ public class Utilisateur {
     @Enumerated(EnumType.STRING)
     private StatutCompte statut;
 
+    @Enumerated(EnumType.STRING)
+    private Genre genre;
+
     private Instant dateInscription;
 
     @Version
@@ -52,13 +55,20 @@ public class Utilisateur {
     }
 
     /** Nouveau compte membre, actif. */
-    public static Utilisateur membre(String email, String nomAffiche, String motDePasseHash, Instant maintenant) {
-        return new Utilisateur(email, nomAffiche, motDePasseHash, Role.MEMBRE, maintenant);
+    public static Utilisateur membre(String email, String nomAffiche, String motDePasseHash, Genre genre, Instant maintenant) {
+        Utilisateur membre = new Utilisateur(email, nomAffiche, motDePasseHash, Role.MEMBRE, maintenant);
+        membre.genre = genre;
+        return membre;
     }
 
     /** Nouveau compte administrateur, actif. */
     public static Utilisateur administrateur(String email, String nomAffiche, String motDePasseHash, Instant maintenant) {
         return new Utilisateur(email, nomAffiche, motDePasseHash, Role.ADMIN, maintenant);
+    }
+
+    /** Genre facultatif : null signifie « non précisé ». */
+    public void changerGenre(Genre nouveauGenre) {
+        genre = nouveauGenre;
     }
 
     /** Suspend le compte. Impossible pour un administrateur ou un compte déjà suspendu (409). */
@@ -80,12 +90,10 @@ public class Utilisateur {
         statut = StatutCompte.ACTIF;
     }
 
-    /** Vrai si le compte n'est pas suspendu. */
     public boolean estActif() {
         return statut == StatutCompte.ACTIF;
     }
 
-    /** Vrai si le compte est un compte membre. */
     public boolean estMembre() {
         return role == Role.MEMBRE;
     }
@@ -108,6 +116,10 @@ public class Utilisateur {
 
     public Role getRole() {
         return role;
+    }
+
+    public Genre getGenre() {
+        return genre;
     }
 
     public StatutCompte getStatut() {

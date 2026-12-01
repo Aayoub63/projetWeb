@@ -117,7 +117,6 @@ public class Lot {
         dateModification = maintenant;
     }
 
-    /** Marque le lot comme donné. */
     public void marquerDonne(Instant maintenant) {
         exigerEnCours();
         statut = StatutLot.DONNE;
@@ -153,12 +152,10 @@ public class Lot {
         }
     }
 
-    /** Vrai si l'utilisateur donné est le donneur du lot. */
     public boolean estDonneur(Long utilisateurId) {
         return donneur.getId().equals(utilisateurId);
     }
 
-    /** Vrai si l'utilisateur donné est le bénéficiaire de la réservation. */
     public boolean estBeneficiaire(Long utilisateurId) {
         return beneficiaire != null && beneficiaire.getId().equals(utilisateurId);
     }

@@ -42,7 +42,6 @@ public class MessageriePageController {
         this.permissionsLot = permissionsLot;
     }
 
-    /** Page de la liste des conversations. */
     @GetMapping(value = "/moi/conversations", produces = HTML)
     public String lister(@PageableDefault Pageable pageable, Acteur acteur, Model model) {
         Page<Conversation> page = service.lister(acteur, pageable);

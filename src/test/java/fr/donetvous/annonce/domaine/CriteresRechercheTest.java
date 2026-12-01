@@ -32,20 +32,20 @@ class CriteresRechercheTest {
             """)
     void les_criteres_se_combinent_par_un_et(String cas, String texte, String departement, Etat etat, ModeRemise mode,
                                              String motCle, boolean attendu) {
-        CriteresRecherche criteres = CriteresRecherche.de(texte, departement, etat, mode, motCle == null ? List.of() : List.of(motCle));
+        CriteresRecherche criteres = CriteresRecherche.de(texte, departement, null, etat, mode, motCle == null ? List.of() : List.of(motCle));
 
         assertThat(criteres.correspond(velo)).isEqualTo(attendu);
     }
 
     @Test
     void un_seul_mot_cle_commun_suffit() {
-        assertThat(CriteresRecherche.de(null, null, null, null, List.of("livre", "sport")).correspond(velo)).isTrue();
+        assertThat(CriteresRecherche.de(null, null, null, null, null, List.of("livre", "sport")).correspond(velo)).isTrue();
     }
 
     @Test
     void une_recherche_sans_critere_est_vide() {
         assertThat(CriteresRecherche.aucun().estVide()).isTrue();
-        assertThat(CriteresRecherche.de("  ", "", null, null, List.of()).estVide()).isTrue();
+        assertThat(CriteresRecherche.de("  ", "", null, null, null, List.of()).estVide()).isTrue();
     }
 
     @Test

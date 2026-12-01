@@ -3,21 +3,24 @@
 <head th:replace="~{fragments/page :: tete('Mes favoris')}"></head>
 <body>
 <header th:replace="~{fragments/page :: bandeau}"></header>
-<main class="conteneur">
+<main id="contenu" class="conteneur" tabindex="-1">
     <div th:replace="~{fragments/page :: messages}"></div>
-    <h1>Mes favoris</h1>
-    <p class="vide" th:if="${page.empty}">Aucun favori. Ajoutez-en depuis la page d'une annonce.</p>
-    <div class="grille">
-        <article class="carte" th:each="a : ${page.content}">
-            <h3><a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.titre}">Vélo</a></h3>
-            <span th:replace="~{fragments/page :: disponibilite(${a.disponibilite}, ${a.disponibilite.libelle})}"></span>
-            <span class="etiquette masquee" th:if="${a.visibilite.name() == 'MASQUEE'}">Indisponible</span>
-            <p class="meta" th:if="${a.departementCode != null}" th:text="|${a.departementCode} · ${a.auteurNom}|">63 · Alice</p>
-            <form th:action="@{/moi/favoris/{id}(id=${a.id})}" method="post">
+    <div class="entete-page">
+        <div>
+            <h1>Mes favoris</h1>
+            <p>Les annonces que vous suivez.</p>
+        </div>
+    </div>
+    <th:block th:if="${page.empty}"><div th:replace="~{fragments/page :: vide('Aucun favori pour le moment', 'Ajoutez une annonce à vos favoris depuis sa page pour la retrouver ici.')}"></div></th:block>
+    <div class="grille-annonces">
+        <div th:each="a : ${page.content}">
+            <article th:replace="~{fragments/page :: carteAnnonce(${a})}"></article>
+            <form class="actions" th:action="@{/moi/favoris/{id}(id=${a.id})}" method="post">
                 <input type="hidden" name="_method" value="delete">
-                <button class="bouton petit secondaire" type="submit">Retirer des favoris</button>
+                <button class="bouton petit discret" type="submit"><svg th:replace="~{fragments/page :: icone('coeur')}"></svg>Retirer des favoris</button>
+                <span class="etiquette masquee" th:if="${a.visibilite.name() == 'MASQUEE'}">Indisponible</span>
             </form>
-        </article>
+        </div>
     </div>
     <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
 </main>

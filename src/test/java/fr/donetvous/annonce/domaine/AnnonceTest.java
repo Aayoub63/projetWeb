@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import fr.donetvous.commun.erreur.Erreurs;
 import fr.donetvous.compte.domaine.Utilisateur;
+import fr.donetvous.support.Jeu;
 
 /** Cycle de vie d'une annonce : règles métier testées sans base de données. */
 class AnnonceTest {
@@ -56,7 +57,7 @@ class AnnonceTest {
         assertThat(annonce.getDisponibilite()).isEqualTo(Disponibilite.DONNEE);
         assertThat(annonce.estBeneficiaire(bruno.getId())).as("le bénéficiaire est conservé").isTrue();
         assertThatThrownBy(() -> annonce.retirer(MAINTENANT)).isInstanceOf(Erreurs.Conflit.class);
-        assertThatThrownBy(() -> annonce.modifier(fr.donetvous.support.Jeu.contenu("x", "63"),
+        assertThatThrownBy(() -> annonce.modifier(Jeu.contenu("x", "63"),
                 annonce.getDepartement(), MAINTENANT)).isInstanceOf(Erreurs.Conflit.class);
     }
 

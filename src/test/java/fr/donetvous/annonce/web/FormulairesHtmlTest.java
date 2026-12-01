@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -27,7 +28,7 @@ class FormulairesHtmlTest extends TestIntegration {
         mvc.perform(post("/annonces").with(user(membre.principal())).with(csrf()).accept(MediaType.TEXT_HTML)
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("titre", "Lampe de bureau").param("description", "Fonctionne très bien.")
-                        .param("etat", "BON").param("departementCode", "63").param("modeRemise", "MAIN_PROPRE")
+                        .param("categorie", "DECORATION").param("etat", "BON").param("departementCode", "63").param("modeRemise", "MAIN_PROPRE")
                         .param("motsCles", "lampe, bureau"))
                 .andExpect(status().isSeeOther())
                 .andExpect(header().string(HttpHeaders.LOCATION, matchesPattern(".*/annonces/\\d+")));
@@ -49,7 +50,7 @@ class FormulairesHtmlTest extends TestIntegration {
         mvc.perform(post("/annonces/{id}", annonce.getId()).with(user(auteur.principal())).with(csrf()).accept(MediaType.TEXT_HTML)
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("_method", "put").param("version", String.valueOf(annonce.getVersion() + 5))
-                        .param("titre", "Nouveau titre").param("description", "d").param("etat", "BON")
+                        .param("titre", "Nouveau titre").param("description", "d").param("categorie", "DECORATION").param("etat", "BON")
                         .param("departementCode", "63").param("modeRemise", "MAIN_PROPRE"))
                 .andExpect(status().isConflict())
                 .andExpect(content().string(containsString("modifiée entre-temps")));
@@ -64,7 +65,7 @@ class FormulairesHtmlTest extends TestIntegration {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("_method", "patch").param("version", String.valueOf(annonce.getVersion())))
                 .andExpect(status().isSeeOther());
-        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/annonces/{id}", annonce.getId())
+        mvc.perform(get("/annonces/{id}", annonce.getId())
                         .accept(MediaType.TEXT_HTML))
                 .andExpect(content().string(containsString("Donnée")));
     }

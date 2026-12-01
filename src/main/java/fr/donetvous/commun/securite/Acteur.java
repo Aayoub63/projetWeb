@@ -9,7 +9,6 @@ public record Acteur(Long id, Role role) {
 
     public static final Acteur ANONYME = new Acteur(null, null);
 
-    /** Vrai pour un visiteur non connecté. */
     public boolean estAnonyme() {
         return id == null;
     }
@@ -19,12 +18,10 @@ public record Acteur(Long id, Role role) {
         return role == Role.MEMBRE;
     }
 
-    /** Vrai pour un administrateur. */
     public boolean estAdmin() {
         return role == Role.ADMIN;
     }
 
-    /** Vrai si l'acteur est l'utilisateur donné. */
     public boolean est(Long utilisateurId) {
         return id != null && id.equals(utilisateurId);
     }
