@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Inscription')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <h1>Créer un compte</h1>
+    <div class="alerte erreur" role="alert" th:if="${erreurGlobale}" th:text="${erreurGlobale}"></div>
+    <form class="carte" th:action="@{/inscription}" th:object="${inscription}" method="post">
+        <label for="email">Email</label>
+        <input type="email" id="email" th:field="*{email}" autocomplete="email" required>
+        <div class="erreur-champ" th:errors="*{email}"></div>
+
+        <label for="nomAffiche">Nom affiché</label>
+        <input type="text" id="nomAffiche" th:field="*{nomAffiche}" maxlength="50" required>
+        <p class="aide">Visible des autres membres. Votre email ne l'est jamais.</p>
+        <div class="erreur-champ" th:errors="*{nomAffiche}"></div>
+
+        <label for="motDePasse">Mot de passe</label>
+        <input type="password" id="motDePasse" name="motDePasse" autocomplete="new-password" minlength="12" required>
+        <p class="aide">12 caractères au moins. Une phrase facile à retenir fait un bon mot de passe.</p>
+        <div class="erreur-champ" th:errors="*{motDePasse}"></div>
+
+        <div class="actions"><button class="bouton" type="submit">Créer mon compte</button></div>
+    </form>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

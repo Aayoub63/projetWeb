@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Lots')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Lots d'objets</h1>
+    <p class="meta">Un lot regroupe plusieurs objets d'un même donneur, à donner ensemble.</p>
+    <p class="vide" th:if="${page.empty}">Aucun lot pour le moment.</p>
+    <div class="grille">
+        <article class="carte" th:each="l : ${page.content}">
+            <h3><a th:href="@{/lots/{id}(id=${l.id})}" th:text="${l.titre}">Équipement vélo</a></h3>
+            <span th:replace="~{fragments/page :: disponibilite(${l.statut}, ${l.statutLibelle})}"></span>
+            <p class="meta" th:text="|${#lists.size(l.annonces)} objets · proposé par ${l.donneurNom}|">2 objets</p>
+            <ul><li th:each="a : ${l.annonces}" th:text="${a.titre}">Casque</li></ul>
+        </article>
+    </div>
+    <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete(${utilisateur.nomAffiche})}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1 th:text="${utilisateur.nomAffiche}">Alice</h1>
+    <p class="meta">
+        <span th:text="${utilisateur.email}">alice@exemple.test</span> ·
+        <span th:text="${utilisateur.role}">MEMBRE</span> ·
+        statut <strong th:text="${utilisateur.statut}">ACTIF</strong> ·
+        inscrit le <span th:text="${@affichage.date(utilisateur.dateInscription)}">1 nov.</span> ·
+        <a th:href="@{/annonces(auteur=${utilisateur.id})}" th:text="|${nombreAnnonces} annonce(s)|">3 annonces</a>
+    </p>
+
+    <form class="carte" th:if="${utilisateur.role.name() == 'MEMBRE'}" th:action="@{/admin/utilisateurs/{id}(id=${utilisateur.id})}"
+          method="post" th:attr="data-confirmer=${utilisateur.statut.name() == 'ACTIF' ? 'Suspendre ce compte ? Ses sessions seront fermées.' : 'Réactiver ce compte ?'}">
+        <input type="hidden" name="_method" value="patch">
+        <input type="hidden" name="statut" th:value="${utilisateur.statut.name() == 'ACTIF' ? 'SUSPENDU' : 'ACTIF'}">
+        <label for="motif">Motif (obligatoire, conservé dans le journal)</label>
+        <input type="text" id="motif" name="motif" maxlength="500" required>
+        <div class="actions">
+            <button class="bouton" type="submit" th:classappend="${utilisateur.statut.name() == 'ACTIF'} ? 'danger' : ''"
+                    th:text="${utilisateur.statut.name() == 'ACTIF' ? 'Suspendre le compte' : 'Réactiver le compte'}">Suspendre</button>
+        </div>
+    </form>
+
+    <h2>Historique de modération</h2>
+    <p class="vide" th:if="${#lists.isEmpty(historique)}">Aucune action.</p>
+    <ul><li th:each="h : ${historique}" th:text="|${@affichage.dateHeure(h.date)} — ${h.type} par ${h.admin} : ${h.motif}|"></li></ul>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

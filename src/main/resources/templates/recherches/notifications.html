@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Notifications')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Notifications</h1>
+    <form th:action="@{/moi/notifications}" method="post" th:unless="${page.empty}">
+        <input type="hidden" name="_method" value="patch">
+        <button class="bouton petit secondaire" type="submit">Tout marquer comme lu</button>
+    </form>
+    <p class="vide" th:if="${page.empty}">Aucune notification. Activez les alertes d'une recherche sauvegardée pour en recevoir.</p>
+    <table class="espace" th:unless="${page.empty}">
+        <thead><tr><th>Annonce</th><th>Recherche</th><th>Reçue le</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="n : ${page.content}" th:classappend="${n.lue} ? '' : 'non-lue'">
+            <td><a th:href="@{/annonces/{id}(id=${n.annonceId})}" th:text="${n.annonceTitre}">Vélo</a>
+                <span class="etiquette donnee" th:unless="${n.annonceDisponible}">Plus disponible</span></td>
+            <td th:text="${n.recherche}">Vélos</td>
+            <td th:text="${@affichage.dateHeure(n.dateCreation)}">1 nov.</td>
+            <td>
+                <form class="en-ligne" th:unless="${n.lue}" th:action="@{/moi/notifications/{id}(id=${n.id})}" method="post">
+                    <input type="hidden" name="_method" value="patch">
+                    <button class="bouton petit secondaire" type="submit">Marquer comme lue</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

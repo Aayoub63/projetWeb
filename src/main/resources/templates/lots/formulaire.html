@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Créer un lot')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <h1>Créer un lot</h1>
+    <div class="alerte erreur" role="alert" th:if="${erreurGlobale}" th:text="${erreurGlobale}"></div>
+    <p class="vide" th:if="${#lists.size(groupables) < 2}">
+        Il vous faut au moins deux annonces disponibles, hors lot, pour créer un lot.
+    </p>
+    <form class="carte" th:action="@{/lots}" th:object="${formulaire}" method="post" th:if="${#lists.size(groupables) >= 2}">
+        <label for="titre">Titre du lot</label>
+        <input type="text" id="titre" th:field="*{titre}" maxlength="100" required>
+        <div class="erreur-champ" th:errors="*{titre}"></div>
+
+        <fieldset class="espace">
+            <legend>Objets à regrouper (au moins deux)</legend>
+            <label class="case" th:each="a : ${groupables}">
+                <input type="checkbox" name="annonces" th:value="${a.id}"
+                       th:checked="${formulaire.annonces != null and formulaire.annonces.contains(a.id)}">
+                <span th:text="${a.titre}">Casque</span>
+            </label>
+        </fieldset>
+        <div class="actions"><button class="bouton" type="submit">Créer le lot</button>
+            <a th:href="@{/moi/lots}">Annuler</a></div>
+    </form>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

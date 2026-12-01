@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Messages')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Messages</h1>
+    <p class="vide" th:if="${page.empty}">Aucune conversation. Contactez un donneur depuis une annonce ou un lot.</p>
+    <table th:unless="${page.empty}">
+        <thead><tr><th>Sujet</th><th>Avec</th><th>Dernier message</th><th>Non lus</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${page.content}" th:classappend="${c.nonLus > 0} ? 'non-lue' : ''">
+            <td><a th:href="@{/conversations/{id}(id=${c.id})}" th:text="${c.sujetTitre}">Vélo</a>
+                <span class="meta" th:text="${c.sujetType == 'LOT' ? '(lot)' : ''}"></span></td>
+            <td th:text="${c.interlocuteurNom}">Alice</td>
+            <td th:text="${@affichage.dateHeure(c.dateDernierMessage)}">1 nov.</td>
+            <td th:text="${c.nonLus}">0</td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

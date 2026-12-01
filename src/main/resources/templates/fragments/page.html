@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="tete(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} + ' · Don & Vous'">Don &amp; Vous</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Le jeton CSRF n'est présent que pour un utilisateur connecté : les pages anonymes restent partageables par un cache. -->
+    <th:block sec:authorize="isAuthenticated()" th:if="${_csrf != null}">
+        <meta name="csrf-entete" th:content="${_csrf.headerName}">
+        <meta name="csrf-jeton" th:content="${_csrf.token}">
+    </th:block>
+    <script th:src="@{/js/site.js}" defer></script>
+</head>
+<body>
+
+<header class="bandeau" th:fragment="bandeau">
+    <div class="conteneur">
+        <a class="logo" th:href="@{/annonces}">Don <span>&amp;</span> Vous</a>
+        <nav class="nav" aria-label="Navigation principale">
+            <a th:href="@{/annonces}">Annonces</a>
+            <a th:href="@{/lots}">Lots</a>
+            <th:block sec:authorize="hasRole('MEMBRE')">
+                <a th:href="@{/annonces/nouvelle}">Publier</a>
+                <a th:href="@{/moi/annonces}">Mes annonces</a>
+                <a th:href="@{/moi/lots}">Mes lots</a>
+                <a th:href="@{/moi/favoris}">Favoris</a>
+                <a th:href="@{/moi/recherches}">Recherches</a>
+                <a th:href="@{/moi/notifications}">Notifications<span class="pastille" th:if="${nbNotifications != null and nbNotifications > 0}" th:text="${nbNotifications}">2</span></a>
+                <a th:href="@{/moi/conversations}">Messages</a>
+            </th:block>
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin/annonces}">Modération</a>
+                <a th:href="@{/admin/utilisateurs}">Comptes</a>
+                <a th:href="@{/admin/journal}">Journal</a>
+            </th:block>
+            <th:block sec:authorize="isAuthenticated()">
+                <a th:href="@{/moi}">Mon compte</a>
+                <form class="en-ligne" th:action="@{/deconnexion}" method="post">
+                    <button type="submit">Déconnexion</button>
+                </form>
+            </th:block>
+            <th:block sec:authorize="isAnonymous()">
+                <a th:href="@{/connexion}">Connexion</a>
+                <a th:href="@{/inscription}">Inscription</a>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="messages">
+    <div class="alerte succes" role="status" th:if="${succes}" th:text="${succes}">Succès</div>
+    <div class="alerte erreur" role="alert" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+</div>
+
+<nav class="pagination" th:fragment="pagination(page)" th:if="${page.totalPages > 1}" aria-label="Pagination">
+    <a th:if="${page.hasPrevious()}" th:href="${@affichage.page(page.number - 1)}">← Précédente</a>
+    <span th:text="|Page ${page.number + 1} sur ${page.totalPages}|">Page 1 sur 3</span>
+    <a th:if="${page.hasNext()}" th:href="${@affichage.page(page.number + 1)}">Suivante →</a>
+</nav>
+
+<span th:fragment="disponibilite(valeur, libelle)" class="etiquette"
+      th:classappend="${#strings.toLowerCase(valeur)}" th:text="${libelle}">Disponible</span>
+
+<footer th:fragment="pied">
+    <div class="conteneur">
+        Don &amp; Vous — plateforme de dons d'objets entre particuliers. TP Web serveur (Spring Boot).
+        L'API HAL est servie sur les mêmes URL : envoyez <code>Accept: application/hal+json</code>.
+    </div>
+</footer>
+</body>
+</html>

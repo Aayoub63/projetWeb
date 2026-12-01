@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Connexion')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Connexion</h1>
+    <div class="alerte erreur" role="alert" th:if="${param.erreur}">Identifiants invalides, ou compte suspendu.</div>
+    <form class="carte" th:action="@{/connexion}" method="post">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="username" required autofocus>
+        <label for="motDePasse">Mot de passe</label>
+        <input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" required>
+        <div class="actions"><button class="bouton" type="submit">Se connecter</button>
+            <a th:href="@{/inscription}">Créer un compte</a></div>
+    </form>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

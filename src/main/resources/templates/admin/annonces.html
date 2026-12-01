@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Modération des annonces')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Modération des annonces</h1>
+    <p class="actions">
+        <a th:href="@{/admin/annonces}">Toutes</a>
+        <a th:href="@{/admin/annonces(visibilite='MASQUEE')}">Masquées</a>
+        <a th:href="@{/admin/annonces(visibilite='VISIBLE')}">Visibles</a>
+    </p>
+    <table>
+        <thead><tr><th>Annonce</th><th>Auteur</th><th>Statut</th><th>Décision (motif obligatoire)</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${page.content}">
+            <td><a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.titre}">Vélo</a>
+                <div class="meta" th:if="${a.motifMasquage}" th:text="|Motif : ${a.motifMasquage}|"></div></td>
+            <td><a th:href="@{/admin/utilisateurs/{id}(id=${a.auteurId})}" th:text="${a.auteurNom}">Alice</a></td>
+            <td><span th:replace="~{fragments/page :: disponibilite(${a.disponibilite}, ${a.disponibilite.libelle})}"></span>
+                <span class="etiquette masquee" th:if="${a.visibilite.name() == 'MASQUEE'}">Masquée</span></td>
+            <td>
+                <form th:action="@{/admin/annonces/{id}(id=${a.id})}" method="post"
+                      th:attr="data-confirmer=${a.visibilite.name() == 'VISIBLE' ? 'Masquer cette annonce ?' : 'Rétablir cette annonce ?'}">
+                    <input type="hidden" name="_method" value="patch">
+                    <input type="hidden" name="visibilite" th:value="${a.visibilite.name() == 'VISIBLE' ? 'MASQUEE' : 'VISIBLE'}">
+                    <label class="sr-only" th:for="|motif-${a.id}|">Motif</label>
+                    <input type="text" th:id="|motif-${a.id}|" name="motif" maxlength="500" required placeholder="Motif">
+                    <button class="bouton petit" type="submit"
+                            th:classappend="${a.visibilite.name() == 'VISIBLE'} ? 'danger' : 'secondaire'"
+                            th:text="${a.visibilite.name() == 'VISIBLE' ? 'Masquer' : 'Rétablir'}">Masquer</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

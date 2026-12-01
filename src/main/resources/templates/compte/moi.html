@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Mon compte')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1 th:text="|Bonjour ${compte.nomAffiche}|">Bonjour</h1>
+    <p class="meta" th:text="${compte.email}">alice@exemple.test</p>
+
+    <div class="grille" th:if="${compte.role.name() == 'MEMBRE'}">
+        <a class="carte" th:href="@{/annonces/nouvelle}"><h3>Publier une annonce</h3></a>
+        <a class="carte" th:href="@{/moi/annonces}"><h3>Mes annonces</h3></a>
+        <a class="carte" th:href="@{/moi/lots}"><h3>Mes lots</h3></a>
+        <a class="carte" th:href="@{/moi/favoris}"><h3>Mes favoris</h3></a>
+        <a class="carte" th:href="@{/moi/recherches}"><h3>Mes recherches</h3></a>
+        <a class="carte" th:href="@{/moi/conversations}"><h3>Mes messages</h3></a>
+        <a class="carte" th:href="@{/utilisateurs/{id}(id=${compte.id})}"><h3>Mon profil public</h3></a>
+    </div>
+    <div class="grille" th:if="${compte.role.name() == 'ADMIN'}">
+        <a class="carte" th:href="@{/admin/annonces}"><h3>Modérer les annonces</h3></a>
+        <a class="carte" th:href="@{/admin/utilisateurs}"><h3>Gérer les comptes</h3></a>
+        <a class="carte" th:href="@{/admin/journal}"><h3>Journal de modération</h3></a>
+    </div>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

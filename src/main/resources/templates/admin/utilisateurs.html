@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Comptes')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Comptes</h1>
+    <p class="actions">
+        <a th:href="@{/admin/utilisateurs}">Tous</a>
+        <a th:href="@{/admin/utilisateurs(statut='SUSPENDU')}">Suspendus</a>
+        <a th:href="@{/admin/utilisateurs(statut='ACTIF')}">Actifs</a>
+    </p>
+    <table>
+        <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Inscription</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${page.content}">
+            <td><a th:href="@{/admin/utilisateurs/{id}(id=${u.id})}" th:text="${u.nomAffiche}">Alice</a></td>
+            <td th:text="${u.email}">alice@exemple.test</td>
+            <td th:text="${u.role}">MEMBRE</td>
+            <td th:text="${u.statut}">ACTIF</td>
+            <td th:text="${@affichage.date(u.dateInscription)}">1 nov.</td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Mes annonces')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Mes annonces</h1>
+    <div class="actions"><a class="bouton" th:href="@{/annonces/nouvelle}">Publier une annonce</a>
+        <a class="bouton secondaire" th:href="@{/lots/nouveau}">Créer un lot</a></div>
+    <p class="vide" th:if="${page.empty}">Vous n'avez encore publié aucune annonce.</p>
+    <table class="espace" th:unless="${page.empty}">
+        <thead><tr><th>Titre</th><th>Statut</th><th>Publiée le</th><th>Lot</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${page.content}">
+            <td><a th:href="@{/annonces/{id}(id=${a.id})}" th:text="${a.titre}">Vélo</a>
+                <span class="etiquette masquee" th:if="${a.visibilite.name() == 'MASQUEE'}">Masquée</span></td>
+            <td><span th:replace="~{fragments/page :: disponibilite(${a.disponibilite}, ${a.disponibilite.libelle})}"></span></td>
+            <td th:text="${@affichage.date(a.datePublication)}">1 nov.</td>
+            <td><a th:if="${a.lotId != null}" th:href="@{/lots/{id}(id=${a.lotId})}">Voir le lot</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>

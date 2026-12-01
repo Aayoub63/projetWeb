@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/page :: tete('Mes lots')}"></head>
+<body>
+<header th:replace="~{fragments/page :: bandeau}"></header>
+<main class="conteneur">
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Mes lots</h1>
+    <div class="actions"><a class="bouton" th:href="@{/lots/nouveau}">Créer un lot</a></div>
+    <p class="vide" th:if="${page.empty}">Vous n'avez créé aucun lot.</p>
+    <table class="espace" th:unless="${page.empty}">
+        <thead><tr><th>Lot</th><th>Statut</th><th>Objets</th><th>Créé le</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${page.content}">
+            <td><a th:href="@{/lots/{id}(id=${l.id})}" th:text="${l.titre}">Équipement vélo</a></td>
+            <td><span th:replace="~{fragments/page :: disponibilite(${l.statut}, ${l.statutLibelle})}"></span></td>
+            <td th:text="${#lists.isEmpty(l.annonces) ? #lists.size(l.compositionDissoute) : #lists.size(l.annonces)}">2</td>
+            <td th:text="${@affichage.date(l.dateCreation)}">1 nov.</td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:replace="~{fragments/page :: pagination(${page})}"></nav>
+</main>
+<footer th:replace="~{fragments/page :: pied}"></footer>
+</body>
+</html>
