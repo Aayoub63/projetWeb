@@ -32,7 +32,7 @@ public class AnnoncePermissions {
         if (!estAuteur(acteur, annonce)) {
             return false;
         }
-        return annonce.getDisponibilite().estEnCours() && annonce.estVisible();
+        return annonce.estEnCours() && annonce.estVisible();
     }
 
     /**
@@ -42,7 +42,7 @@ public class AnnoncePermissions {
         if (!estAuteur(acteur, annonce)) {
             return false;
         }
-        return annonce.getDisponibilite().estEnCours() && !annonce.estDansUnLot();
+        return annonce.estEnCours() && !annonce.estDansUnLot();
     }
 
     /**
@@ -79,7 +79,7 @@ public class AnnoncePermissions {
         if (!acteur.estMembre() || estAuteur(acteur, annonce)) {
             return false;
         }
-        return annonce.getDisponibilite().estEnCours() && annonce.estConsultablePubliquement();
+        return annonce.estEnCours() && annonce.estConsultablePubliquement();
     }
 
     /**
@@ -97,6 +97,6 @@ public class AnnoncePermissions {
     }
 
     private static boolean estAuteur(Acteur acteur, Annonce annonce) {
-        return acteur.est(annonce.getAuteur().getId());
+        return annonce.estAuteur(acteur.id());
     }
 }

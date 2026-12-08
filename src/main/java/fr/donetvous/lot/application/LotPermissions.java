@@ -20,12 +20,12 @@ public class LotPermissions {
         }
         boolean enCoursOuDonne = lot.getStatut() != StatutLot.DISSOUS;
         boolean toutesVisibles = annonces.stream().allMatch(Annonce::estVisible);
-        return enCoursOuDonne && lot.getDonneur().estActif() && toutesVisibles;
+        return enCoursOuDonne && lot.donneurEstActif() && toutesVisibles;
     }
 
     /** Le donneur renomme un lot en cours. */
     public boolean peutRenommer(Acteur acteur, Lot lot) {
-        return lot.estDonneur(acteur.id()) && lot.getStatut().estEnCours();
+        return lot.estDonneur(acteur.id()) && lot.estEnCours();
     }
 
     /** Le donneur ajoute ou retire des annonces, ou dissout le lot, tant qu'il est disponible. */
@@ -35,7 +35,7 @@ public class LotPermissions {
 
     /** Le donneur marque comme donné un lot en cours. */
     public boolean peutDonner(Acteur acteur, Lot lot) {
-        return lot.estDonneur(acteur.id()) && lot.getStatut().estEnCours();
+        return lot.estDonneur(acteur.id()) && lot.estEnCours();
     }
 
     /** Le donneur réserve un lot disponible (mêmes conditions que pour le composer). */
@@ -54,6 +54,6 @@ public class LotPermissions {
         if (!acteur.estMembre() || lot.estDonneur(acteur.id())) {
             return false;
         }
-        return lot.getStatut().estEnCours() && peutConsulter(acteur, lot, annonces);
+        return lot.estEnCours() && peutConsulter(acteur, lot, annonces);
     }
 }

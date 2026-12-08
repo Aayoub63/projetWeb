@@ -48,8 +48,8 @@ public class NotificationService {
     public void surAnnoncePubliee(AnnoncePubliee evenement) {
         Annonce annonce = annonces.trouver(evenement.annonceId());
         Instant maintenant = horloge.instant();
-        for (RechercheSauvegardee recherche : recherches.candidates(annonce.getAuteur().getId(),
-                annonce.getDepartement().getCode(), annonce.getCategorie(), annonce.getEtat(), annonce.getModeRemise(), StatutCompte.ACTIF)) {
+        for (RechercheSauvegardee recherche : recherches.candidates(annonce.auteurId(),
+                annonce.codeDepartement(), annonce.getCategorie(), annonce.getEtat(), annonce.getModeRemise(), StatutCompte.ACTIF)) {
             if (recherche.criteres().correspond(annonce)) {
                 notifications.save(new Notification(recherche, annonce, maintenant));
             }

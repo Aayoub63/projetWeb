@@ -42,7 +42,7 @@ public record CriteresRecherche(String texte, String departementCode, Categorie 
      * disponibilité et statut de l'auteur sont filtrés en amont. Un test compare les deux.
      */
     public boolean correspond(Annonce annonce) {
-        if (departementCode != null && !departementCode.equals(annonce.getDepartement().getCode())) {
+        if (departementCode != null && !departementCode.equals(annonce.codeDepartement())) {
             return false;
         }
         if (categorie != null && categorie != annonce.getCategorie()) {

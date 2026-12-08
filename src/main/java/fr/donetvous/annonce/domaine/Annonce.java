@@ -221,6 +221,21 @@ public class Annonce {
         return lotId != null;
     }
 
+    /** Vrai tant que l'annonce peut encore être donnée (disponible ou réservée). */
+    public boolean estEnCours() {
+        return disponibilite.estEnCours();
+    }
+
+    /** Identifiant de l'auteur. */
+    public Long auteurId() {
+        return auteur.getId();
+    }
+
+    /** Code du département de l'annonce, par exemple « 63 ». */
+    public String codeDepartement() {
+        return departement.getCode();
+    }
+
     /** Consultable par tous : non masquée, non retirée, auteur actif. */
     public boolean estConsultablePubliquement() {
         return estVisible() && disponibilite != Disponibilite.RETIREE && auteur.estActif();

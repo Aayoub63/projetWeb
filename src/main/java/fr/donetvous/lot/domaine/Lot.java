@@ -156,6 +156,17 @@ public class Lot {
         return donneur.getId().equals(utilisateurId);
     }
 
+    /** Vrai tant que le lot peut encore être donné (disponible ou réservé). */
+    public boolean estEnCours() {
+        return statut.estEnCours();
+    }
+
+    /** Vrai si le compte du donneur n'est pas suspendu. */
+    public boolean donneurEstActif() {
+        return donneur.estActif();
+    }
+
+    /** Vrai si l'utilisateur donné est le bénéficiaire de la réservation. */
     public boolean estBeneficiaire(Long utilisateurId) {
         return beneficiaire != null && beneficiaire.getId().equals(utilisateurId);
     }
