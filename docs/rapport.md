@@ -108,7 +108,9 @@ Les règles qui portent sur plusieurs lignes sont garanties par le code Java et 
 3. **Vérification plutôt que supposition** : versions vérifiées sur Maven Central ; comportements de Spring vérifiés dans le code source (filtre d'ETag, `checkNotModified`, CSRF différé et masqué, index des sessions JDBC) ; contraintes SQL exécutées sur H2 et sur PostgreSQL avant d'écrire le schéma.
 4. **Développement vertical**, module par module : domaine, service, API, pages, tests. Le module Annonce, complet (HTML, HAL, ETag, If-Match, tests), a servi de modèle aux autres.
 5. **Tests continus** : 142 tests sur H2 et 24 sur PostgreSQL, tous verts.
-6. **Relecture indépendante** du code par plusieurs agents (OpenCode et Claude), puis correction des seuls défauts confirmés dans le code, chacun avec un test.
+6. **Relecture critique** du code, puis correction des seuls défauts confirmés, chacun avec un test.
+7. **Travail à deux** : une branche par membre et par sujet (`prenom/sujet`), intégrée dans `main` l'un après l'autre. Avant d'intégrer sa partie, chacun vérifie que celle de l'autre compile et passe les tests.
+
 
 ## 5. Mécanismes HTTP communs à toutes les ressources
 
