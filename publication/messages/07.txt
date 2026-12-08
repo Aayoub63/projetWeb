@@ -1,0 +1,5 @@
+feat(pages-lots): liste, détail et création
+
+Pages de la liste des lots, du détail et du formulaire de création.
+Depuis la page d'un lot, le donneur ajoute ou retire une annonce, ou
+dissout le lot.

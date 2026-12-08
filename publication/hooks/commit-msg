@@ -1,0 +1,20 @@
+#!/bin/sh
+#
+# commit-msg — hook partagé par le binôme (activé par les scripts publication/git-*.sh).
+#
+# Retire du message de commit les lignes ajoutées automatiquement par les
+# outils d'assistance (co-auteur généré, signature d'outil) : l'historique ne
+# garde que les auteurs du binôme. Les outils utilisés sont déclarés dans le rapport.
+
+set -eu
+
+MESSAGE="$1"
+FILTRE='^[[:space:]]*(co-authored-by:.*(claude|anthropic)|.*generated with.*claude)'
+
+if grep -qiE "$FILTRE" "$MESSAGE"; then
+  grep -viE "$FILTRE" "$MESSAGE" > "$MESSAGE.filtre" || true
+  # git stripspace retire les lignes vides laissées en fin de message.
+  git stripspace < "$MESSAGE.filtre" > "$MESSAGE"
+  rm -f "$MESSAGE.filtre"
+  echo "commit-msg : ligne ajoutée par un outil retirée du message." >&2
+fi

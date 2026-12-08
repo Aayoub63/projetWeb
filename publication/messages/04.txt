@@ -1,0 +1,10 @@
+feat(annonces): cycle de vie, recherche et API HAL
+
+Une annonce est disponible, réservée, donnée ou retirée. La recherche
+combine les filtres et pagine les résultats.
+
+Les représentations HAL portent un ETag. If-None-Match évite de
+renvoyer une ressource qui n'a pas changé, et If-Match est obligatoire
+pour la modifier : 428 sans l'en-tête, 412 si l'ETag est périmé.
+
+Premiers tests, et tester.sh pour les lancer.

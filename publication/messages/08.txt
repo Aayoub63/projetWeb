@@ -1,0 +1,6 @@
+feat(favoris): favoris, recherches sauvegardées et alertes
+
+Ajouter ou retirer un favori est idempotent (PUT et DELETE). Une
+recherche sauvegardée peut avoir une alerte, qu'on active ou coupe. La
+notification est créée dans la même transaction que la publication de
+l'annonce.

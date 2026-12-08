@@ -1,0 +1,6 @@
+feat(messagerie): conversations et réservations
+
+Une conversation porte sur une annonce ou sur un lot, et seuls ses
+participants la voient. On ne réserve que pour une personne qui a déjà
+pris contact. Un message est marqué comme lu par un PATCH explicite,
+pas par la simple lecture.

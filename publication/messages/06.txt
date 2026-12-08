@@ -1,0 +1,5 @@
+feat(lots): regrouper des annonces
+
+Un lot regroupe au moins deux annonces du même donneur. On le donne ou
+on le dissout en une seule transaction, et un verrou optimiste le
+protège des modifications concurrentes.

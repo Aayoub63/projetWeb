@@ -1,0 +1,6 @@
+feat(accueil): page d'accueil, messagerie et réservations
+
+L'accueil montre les derniers dons et l'activité du membre. Ajout du
+fil de conversation et de la page « Mes réservations ».
+
+Tests des pages HTML et des limites de saisie des formulaires.

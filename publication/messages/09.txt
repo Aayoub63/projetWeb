@@ -1,0 +1,4 @@
+feat(pages-favoris): favoris, recherches et notifications
+
+La liste des annonces permet de sauvegarder la recherche en cours, et
+le bandeau affiche le nombre de notifications non lues.

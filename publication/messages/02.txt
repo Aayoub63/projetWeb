@@ -1,0 +1,8 @@
+feat(securite): configurer Spring Security
+
+Une seule chaîne de filtres : la session sert à tous les clients et le
+CSRF est actif partout. Le navigateur est renvoyé vers la page de
+connexion, alors que l'API reçoit un 401 en JSON.
+
+Les échecs de connexion sont comptés en base, pour que la limite tienne
+aussi avec plusieurs instances. On ajoute une CSP stricte.

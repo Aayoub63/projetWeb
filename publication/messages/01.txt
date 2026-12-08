@@ -1,0 +1,9 @@
+chore(socle): poser le projet Spring Boot
+
+Build Maven avec son wrapper (Spring Boot 4.1, Java 21) et une
+configuration séparée entre le profil dev, sur H2, et le profil prod,
+sur PostgreSQL. Flyway crée le schéma de la base.
+
+Le paquetage commun contient ce que tous les modules réutilisent : les
+erreurs au format problem+json, le calcul des ETag, les en-têtes de
+cache et les liens HAL.

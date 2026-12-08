@@ -1,0 +1,5 @@
+feat(comptes): inscription, connexion et profils
+
+Un membre s'inscrit, se connecte et a un profil public. Suspendre un
+compte ferme aussi ses sessions ouvertes. Le premier administrateur est
+créé au démarrage de l'application.

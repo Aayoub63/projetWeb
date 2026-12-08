@@ -1,0 +1,8 @@
+feat(administration): modération et journal
+
+Un administrateur masque une annonce ou suspend un compte, toujours
+avec un motif, et chaque action est ajoutée au journal de modération.
+Le profil dev charge des données de démonstration.
+
+ArchitectureTest vérifie les règles entre modules et SecuriteTest les
+accès protégés.

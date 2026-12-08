@@ -1,0 +1,8 @@
+feat(interface): gabarits et pages compte et annonces
+
+Gabarits Thymeleaf et une seule feuille de style, sans framework. Les
+illustrations et la police sont servies par l'application elle-même.
+Pages d'inscription, de connexion, de recherche et de détail d'une
+annonce.
+
+lancer.sh démarre l'application, en profil dev par défaut.

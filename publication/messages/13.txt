@@ -1,0 +1,6 @@
+docs(projet): README, rapport et pages d'administration
+
+Pages de modération et du journal. Le README explique comment lancer et
+tester le projet, et compose.yaml démarre un PostgreSQL pour le profil
+prod. Le rapport décrit l'architecture, le modèle de données et nos
+choix.
